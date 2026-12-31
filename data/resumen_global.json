@@ -1,0 +1,289 @@
+{
+  "proyecto": "PLECONTROL — Río La Silla",
+  "subcuenca": "RH24Bf Río Monterrey",
+  "ultima_actualizacion_utc": "2026-12-30T21:57:09Z",
+  "insumos_detectados": {
+    "capturas_jornadas_csv": "Plecontrol_RLS_Capturas_jornadas.csv",
+    "capturas_ejemplares_csv": "Plecontrol_RLS_Capturas_ejemplares.csv",
+    "segmentos_csv": "Plecontrol_RLS_Segmentos.csv",
+    "zonificaciones_csv": "ANPs_RLS_zonificaciones.csv"
+  },
+  "nota_granularidad": "Los totales globales reflejan el conteo consolidado en campo; la distribución por segmento es aproximada en jornadas multitramo y la biometría individual corresponde a 4 actividades muestreadas.",
+  "totales_operativos": {
+    "jornadas_unicas_n": 22,
+    "registros_operativos_tramo_n": 26,
+    "segmentos_intervenidos_n": 6,
+    "segmentos_intervenidos_ids": [
+      "BA",
+      "CA",
+      "HV",
+      "LP",
+      "PNa",
+      "PT"
+    ],
+    "capturas_totales_n": 3288,
+    "biomasa_total_kg": 838.3,
+    "esfuerzo_total_hrs": 121.0,
+    "horas_pescador_totales": 543.0,
+    "cpue_global_ponderada": 6.0552,
+    "cpue_promedio_jornadas": 6.3308,
+    "fecha_primera_jornada": "2026-05-17",
+    "fecha_ultima_jornada": "2026-12-13",
+    "segmentos_totales_n": 26,
+    "longitud_total_monitoreada_km": 46.565,
+    "segmentos_en_traslape_normativo_n": 3,
+    "puntos_acceso_registrados_n": 11,
+    "descargas_aguas_negras_confirmadas_n": 11
+  },
+  "estatus_programas_manejo": {
+    "monterrey": "Vigente (emitido el 6 de noviembre de 2026)",
+    "guadalupe": "Declaratoria vigente (2020) / Programa de Manejo no oficializado (sin vigor)",
+    "estatal_npelp": "Declaratoria vigente (2009/2011) / Resumen PM 2013 obsoleto (sin actualización legal de 5 años)"
+  },
+  "corte_municipal": [
+    {
+      "cve_mun": "009",
+      "nom_mun": "Cadereyta Jiménez",
+      "rol_rls": "Contexto Subcuenca RH24Bf",
+      "area_km2": null,
+      "longitud_rio_km": 0.0,
+      "num_segmentos": 0,
+      "segmentos_ids": [],
+      "capturas_totales_n": 0,
+      "biomasa_totales_kg": 0.0,
+      "num_accesos": 0,
+      "num_descargas_confirmadas": 0,
+      "estatus_programa_manejo": "Contexto territorial Subcuenca RH24Bf (sin tramo operativo Plecontrol RLS)",
+      "metodo_corte": "interseccion_espacial_utm14n"
+    },
+    {
+      "cve_mun": "018",
+      "nom_mun": "García",
+      "rol_rls": "Contexto Subcuenca RH24Bf",
+      "area_km2": null,
+      "longitud_rio_km": 0.0,
+      "num_segmentos": 0,
+      "segmentos_ids": [],
+      "capturas_totales_n": 0,
+      "biomasa_totales_kg": 0.0,
+      "num_accesos": 0,
+      "num_descargas_confirmadas": 0,
+      "estatus_programa_manejo": "Contexto territorial Subcuenca RH24Bf (sin tramo operativo Plecontrol RLS)",
+      "metodo_corte": "interseccion_espacial_utm14n"
+    },
+    {
+      "cve_mun": "019",
+      "nom_mun": "San Pedro Garza García",
+      "rol_rls": "Contexto Subcuenca RH24Bf",
+      "area_km2": null,
+      "longitud_rio_km": 0.0,
+      "num_segmentos": 0,
+      "segmentos_ids": [],
+      "capturas_totales_n": 0,
+      "biomasa_totales_kg": 0.0,
+      "num_accesos": 0,
+      "num_descargas_confirmadas": 0,
+      "estatus_programa_manejo": "Contexto territorial Subcuenca RH24Bf (sin tramo operativo Plecontrol RLS)",
+      "metodo_corte": "interseccion_espacial_utm14n"
+    },
+    {
+      "cve_mun": "026",
+      "nom_mun": "Guadalupe",
+      "rol_rls": "Municipio núcleo RLS",
+      "area_km2": null,
+      "longitud_rio_km": 0.0,
+      "num_segmentos": 0,
+      "segmentos_ids": [],
+      "capturas_totales_n": 0,
+      "biomasa_totales_kg": 0.0,
+      "num_accesos": 0,
+      "num_descargas_confirmadas": 0,
+      "estatus_programa_manejo": "Declaratoria vigente (2020) / Programa de Manejo no oficializado (sin vigor) | Tramo ANP Estatal (NPELP): Declaratoria vigente (2009/2011) / Resumen PM 2013 obsoleto (sin actualización legal de 5 años)",
+      "metodo_corte": "interseccion_espacial_utm14n"
+    },
+    {
+      "cve_mun": "031",
+      "nom_mun": "Juárez",
+      "rol_rls": "Contexto Subcuenca RH24Bf",
+      "area_km2": null,
+      "longitud_rio_km": 0.0,
+      "num_segmentos": 0,
+      "segmentos_ids": [],
+      "capturas_totales_n": 0,
+      "biomasa_totales_kg": 0.0,
+      "num_accesos": 0,
+      "num_descargas_confirmadas": 0,
+      "estatus_programa_manejo": "Contexto territorial Subcuenca RH24Bf (sin tramo operativo Plecontrol RLS)",
+      "metodo_corte": "interseccion_espacial_utm14n"
+    },
+    {
+      "cve_mun": "039",
+      "nom_mun": "Monterrey",
+      "rol_rls": "Municipio núcleo RLS",
+      "area_km2": null,
+      "longitud_rio_km": 0.0,
+      "num_segmentos": 0,
+      "segmentos_ids": [],
+      "capturas_totales_n": 0,
+      "biomasa_totales_kg": 0.0,
+      "num_accesos": 0,
+      "num_descargas_confirmadas": 0,
+      "estatus_programa_manejo": "Vigente (emitido el 6 de noviembre de 2026)",
+      "metodo_corte": "interseccion_espacial_utm14n"
+    },
+    {
+      "cve_mun": "048",
+      "nom_mun": "Santa Catarina",
+      "rol_rls": "Contexto Subcuenca RH24Bf",
+      "area_km2": null,
+      "longitud_rio_km": 0.0,
+      "num_segmentos": 0,
+      "segmentos_ids": [],
+      "capturas_totales_n": 0,
+      "biomasa_totales_kg": 0.0,
+      "num_accesos": 0,
+      "num_descargas_confirmadas": 0,
+      "estatus_programa_manejo": "Contexto territorial Subcuenca RH24Bf (sin tramo operativo Plecontrol RLS)",
+      "metodo_corte": "interseccion_espacial_utm14n"
+    },
+    {
+      "cve_mun": "049",
+      "nom_mun": "Santiago",
+      "rol_rls": "Contexto Subcuenca RH24Bf",
+      "area_km2": null,
+      "longitud_rio_km": 0.0,
+      "num_segmentos": 0,
+      "segmentos_ids": [],
+      "capturas_totales_n": 0,
+      "biomasa_totales_kg": 0.0,
+      "num_accesos": 0,
+      "num_descargas_confirmadas": 0,
+      "estatus_programa_manejo": "Contexto territorial Subcuenca RH24Bf (sin tramo operativo Plecontrol RLS)",
+      "metodo_corte": "interseccion_espacial_utm14n"
+    }
+  ],
+  "biometria_ejemplares": {
+    "disponible_en_corrida": true,
+    "jornadas_con_biometria": 3,
+    "jornadas_ids_muestreadas": [
+      "5",
+      "17",
+      "18"
+    ],
+    "total_ejemplares_medidos": 150,
+    "longitud_total_cm": {
+      "media": 28.48,
+      "mediana": 28.0,
+      "min": 13.8,
+      "max": 46.0,
+      "desv_est": 5.96,
+      "n": 106
+    },
+    "longitud_estandar_cm": {
+      "media": 21.5,
+      "mediana": 21.6,
+      "min": 9.5,
+      "max": 33.0,
+      "desv_est": 4.93,
+      "n": 150
+    },
+    "masa_total_g": {
+      "media": 296.88,
+      "mediana": 250.0,
+      "min": 24.0,
+      "max": 800.0,
+      "desv_est": 185.61,
+      "n": 99
+    },
+    "histograma_lt_5cm": [
+      {
+        "rango_cm": "10-15",
+        "min_cm": 10,
+        "max_cm": 15,
+        "frecuencia_n": 1,
+        "porcentaje": 0.94
+      },
+      {
+        "rango_cm": "15-20",
+        "min_cm": 15,
+        "max_cm": 20,
+        "frecuencia_n": 3,
+        "porcentaje": 2.83
+      },
+      {
+        "rango_cm": "20-25",
+        "min_cm": 20,
+        "max_cm": 25,
+        "frecuencia_n": 22,
+        "porcentaje": 20.75
+      },
+      {
+        "rango_cm": "25-30",
+        "min_cm": 25,
+        "max_cm": 30,
+        "frecuencia_n": 39,
+        "porcentaje": 36.79
+      },
+      {
+        "rango_cm": "30-35",
+        "min_cm": 30,
+        "max_cm": 35,
+        "frecuencia_n": 23,
+        "porcentaje": 21.7
+      },
+      {
+        "rango_cm": "35-40",
+        "min_cm": 35,
+        "max_cm": 40,
+        "frecuencia_n": 12,
+        "porcentaje": 11.32
+      },
+      {
+        "rango_cm": "40-45",
+        "min_cm": 40,
+        "max_cm": 45,
+        "frecuencia_n": 5,
+        "porcentaje": 4.72
+      },
+      {
+        "rango_cm": "45-50",
+        "min_cm": 45,
+        "max_cm": 50,
+        "frecuencia_n": 1,
+        "porcentaje": 0.94
+      }
+    ],
+    "proporcion_sexo": {
+      "M": {
+        "conteo": 23,
+        "porcentaje": 15.33
+      },
+      "H": {
+        "conteo": 22,
+        "porcentaje": 14.67
+      },
+      "indeterminado_juvenil": {
+        "conteo": 0,
+        "porcentaje": 0.0
+      },
+      "sin_dato": {
+        "conteo": 105,
+        "porcentaje": 70.0
+      }
+    },
+    "ejemplares_con_foto_ventral_n": 104,
+    "nota_granularidad": "Los totales globales reflejan el conteo consolidado en campo; la distribución por segmento es aproximada en jornadas multitramo y la biometría individual corresponde a 4 actividades muestreadas."
+  },
+  "biodiversidad_ancla_inaturalist": {
+    "fuente": "iNaturalistMX (corte Subcuenca RH24Bf)",
+    "proporcion_superficie_rh24bf_pct": 9.2,
+    "proporcion_especies_rh24bf_pct": 75.5,
+    "proporcion_especies_amenazadas_pct": 63.9,
+    "proporcion_especies_invasoras_pct": 71.7,
+    "mensaje_clave": "En apenas el 9.2% de la superficie de la subcuenca RH24Bf, el corredor del Río La Silla concentra el 75.5% de las especies registradas, el 63.9% de las especies amenazadas y el 71.7% de las especies exóticas invasoras."
+  },
+  "catalogo_zonificaciones_resumen": {
+    "total_subzonas_catalogo": 24,
+    "poligonos_zonificacion_procesados": 37
+  }
+}
