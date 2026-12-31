@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyecto PLECONTROL — Reporte Narrativo Vivo</title>
+
+  <!-- Tipografías Inter y Merriweather -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js vía CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-claro: #f8fafc;
+      --bg-blanco: #ffffff;
+      --borde: #cbd5e1;
+      --borde-suave: #e2e8f0;
+      --texto-oscuro: #0f172a;
+      --texto-medio: #334155;
+      --texto-tenue: #64748b;
+      --verde-sabino: #059669;
+      --verde-profundo: #065f46;
+      --azul-caudal: #0284c7;
+      --ambar-alerta: #d97706;
+      --coral-critico: #dc2626;
+      --alto-barra: 58px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-claro);
+      color: var(--texto-oscuro);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Modo embebido para Google Sites (?embebido=1) */
+    body.modo-embebido { --alto-barra: 0px; }
+    body.modo-embebido .barra-superior { display: none; }
+
+    /* ================= BARRA SUPERIOR ================= */
+    .barra-superior {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--alto-barra);
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--borde);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 1000;
+      gap: 12px;
+    }
+
+    .marca-texto h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--texto-oscuro);
+      letter-spacing: -0.01em;
+    }
+
+    .marca-texto span {
+      display: block;
+      font-size: 11px;
+      color: var(--texto-tenue);
+    }
+
+    .nav-pestanas {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--borde-suave);
+    }
+
+    .enlace-pestana {
+      text-decoration: none;
+      color: var(--texto-medio);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .enlace-pestana:hover { color: var(--texto-oscuro); }
+    .enlace-pestana.activa {
+      background: var(--verde-sabino);
+      color: #ffffff;
+    }
+
+    /* ================= PORTADA FOTOGRÁFICA ================= */
+    .contenido-principal {
+      margin-top: var(--alto-barra);
+    }
+
+    .narrativa-portada {
+      position: relative;
+      background:
+        linear-gradient(135deg, rgba(11, 19, 30, 0.76) 0%, rgba(6, 78, 59, 0.68) 55%, rgba(12, 35, 54, 0.74) 100%),
+        url('./img/EquipoPlecontrolRio_CA.jpeg') center/cover no-repeat;
+      color: #f8fafc;
+      padding: 72px 24px 60px;
+      border-bottom: 4px solid var(--verde-sabino);
+    }
+
+    .contenedor-editorial {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .antetitulo {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .narrativa-portada h2 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: clamp(27px, 4vw, 42px);
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    .narrativa-subtitulo {
+      font-size: 17px;
+      color: #e2e8f0;
+      max-width: 780px;
+      margin-bottom: 22px;
+      font-style: italic;
+    }
+
+    .narrativa-entrada {
+      font-size: 15.5px;
+      color: #f1f5f9;
+      max-width: 820px;
+      border-left: 3px solid #34d399;
+      padding-left: 16px;
+      margin-bottom: 28px;
+    }
+
+    .franja-cifras-vivas {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .cifra-viva {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .cifra-viva .num {
+      font-size: 28px;
+      font-weight: 700;
+      color: #6ee7b7;
+      line-height: 1.1;
+    }
+
+    .cifra-viva .desc {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 5px;
+    }
+
+    .btn-primario {
+      text-decoration: none;
+      background: #10b981;
+      color: #042f2e;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .btn-primario:hover {
+      background: #34d399;
+      transform: translateY(-1px);
+    }
+
+    /* ================= SECCIONES EDITORIALES ================= */
+    .seccion-narrativa {
+      padding: 54px 24px;
+      border-bottom: 1px solid var(--borde-suave);
+    }
+
+    .seccion-narrativa.alterna { background: var(--bg-blanco); }
+
+    .seccion-narrativa.oscura {
+      background: #0f172a;
+      color: #f1f5f9;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .seccion-narrativa h3 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: inherit;
+    }
+
+    .pregunta-detonadora {
+      font-size: 16px;
+      color: var(--verde-profundo);
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .seccion-narrativa.oscura .pregunta-detonadora { color: #6ee7b7; }
+
+    /* Descansos pictográficos */
+    .descanso-pictografico {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 26px 0;
+    }
+
+    .descanso-pictografico.una-col {
+      grid-template-columns: 1fr;
+    }
+
+    .figura-foto {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .figura-foto img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .figura-foto.infografia img {
+      height: auto;
+      max-height: 360px;
+      object-fit: contain;
+      background: #0f172a;
+    }
+
+    .figura-foto figcaption {
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: var(--texto-medio);
+      border-top: 1px solid var(--borde-suave);
+    }
+
+    .figura-foto figcaption strong {
+      color: var(--texto-oscuro);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .comparativa-dos-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .tarjeta-editorial {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .tarjeta-editorial.alerta-borde { border-top: 4px solid var(--coral-critico); }
+    .tarjeta-editorial.origen-borde { border-top: 4px solid var(--azul-caudal); }
+    .tarjeta-editorial.verde-borde  { border-top: 4px solid var(--verde-sabino); }
+
+    .tarjeta-editorial h4 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: var(--texto-oscuro);
+    }
+
+    .tarjeta-editorial p, .tarjeta-editorial li {
+      font-size: 14px;
+      color: var(--texto-medio);
+      margin-bottom: 8px;
+    }
+
+    .tarjeta-editorial ul { padding-left: 18px; }
+
+    /* Recuadro destacado de biodiversidad Naturalista con contexto metodológico */
+    .recuadro-naturalista {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-left: 5px solid var(--verde-sabino);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-top: 22px;
+    }
+
+    .recuadro-naturalista h4 {
+      font-size: 16px;
+      color: var(--verde-profundo);
+      margin-bottom: 8px;
+    }
+
+    .recuadro-naturalista p {
+      font-size: 14px;
+      color: #064e3b;
+      margin-bottom: 8px;
+    }
+
+    .recuadro-naturalista p:last-child { margin-bottom: 0; }
+
+    /* Recuadro Arroyo Vivo */
+    .recuadro-arroyo-vivo {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-left: 5px solid #ea580c;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .recuadro-arroyo-vivo h4 {
+      font-size: 17px;
+      color: #9a3412;
+      margin-bottom: 8px;
+    }
+
+    .recuadro-arroyo-vivo p {
+      font-size: 14px;
+      color: #7c2d12;
+      margin-bottom: 10px;
+    }
+
+    .recuadro-arroyo-vivo p:last-child { margin-bottom: 0; }
+
+    /* Línea de tiempo */
+    .linea-tiempo {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .hito {
+      background: #f1f5f9;
+      border: 1px solid var(--borde);
+      border-top: 3px solid var(--azul-caudal);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .hito.actual {
+      border-top-color: var(--verde-sabino);
+      background: #ecfdf5;
+    }
+
+    .hito .anio { font-size: 15px; font-weight: 700; color: #0369a1; margin-bottom: 5px; }
+    .hito.actual .anio { color: var(--verde-profundo); }
+    .hito p { font-size: 12.8px; color: var(--texto-medio); }
+
+    /* Grid 3 y 4 columnas */
+    .grid-tres {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .grid-cuatro {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .tarjeta-rol {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .tarjeta-rol .num-frente {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--verde-profundo);
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .tarjeta-rol h4 { font-size: 16px; margin-bottom: 8px; }
+    .tarjeta-rol p, .tarjeta-rol li { font-size: 13.8px; color: var(--texto-medio); }
+    .tarjeta-rol ul { padding-left: 18px; margin-top: 6px; }
+
+    /* Gráficas */
+    .grid-graficas {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      margin-top: 28px;
+    }
+
+    .caja-grafica {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .caja-grafica h4 { font-size: 15px; margin-bottom: 4px; }
+    .caja-grafica .sub-grafica { font-size: 12px; color: var(--texto-tenue); margin-bottom: 14px; }
+    .envoltura-canvas { position: relative; height: 290px; }
+
+    /* Acordeones */
+    details.acordeon {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+    }
+
+    details.acordeon summary {
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--texto-oscuro);
+    }
+
+    details.acordeon p, details.acordeon ul {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--texto-medio);
+    }
+
+    /* 5 preguntas ecología urbana */
+    .grid-preguntas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .tarjeta-pregunta {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .tarjeta-pregunta .num-p {
+      font-size: 11px;
+      font-weight: 700;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .tarjeta-pregunta h4 { font-size: 15px; margin-bottom: 8px; color: #ffffff; }
+    .tarjeta-pregunta p { font-size: 13.2px; color: #cbd5e1; }
+
+    /* Lightbox simple para ampliar fotos/infografías */
+    .visor-ampliado {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      display: none;
+      place-items: center;
+      z-index: 3000;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .visor-ampliado.visible { display: grid; }
+    .visor-ampliado img {
+      max-width: 95vw;
+      max-height: 90vh;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 900px) {
+      .franja-cifras-vivas { grid-template-columns: 1fr 1fr; }
+      .comparativa-dos-cols, .descanso-pictografico, .grid-tres, .grid-cuatro, .grid-graficas { grid-template-columns: 1fr; }
+      .linea-tiempo { grid-template-columns: 1fr; }
+      .marca-texto span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= BARRA SUPERIOR ================= -->
+  <header class="barra-superior">
+    <div class="marca-texto">
+      <h1>Proyecto PLECONTROL</h1>
+      <span>Río La Silla · Subcuenca RH24Bf</span>
+    </div>
+  </header>
+
+  <main class="contenido-principal">
+    <!-- ================= BLOQUE 1: PORTADA VIVA ================= -->
+    <section class="narrativa-portada">
+      <div class="contenedor-editorial">
+        <span class="antetitulo">Reporte Narrativo Vivo · Ciencia Ciudadana</span>
+        <h2>PLECONTROL: La defensa ciudadana del Río La Silla</h2>
+        <p class="narrativa-subtitulo">
+          Cómo una maravilla amazónica se convirtió en amenaza para el río con cauce más saludable de Monterrey — y cómo la ciencia ciudadana organizada está respondiendo domingo a domingo.
+        </p>
+        <p class="narrativa-entrada">
+          Desde mayo de 2026, en los límites de Guadalupe y Monterrey, un equipo voluntario de pescadores deportivos, especialistas en gestión ambiental y vecinos ha puesto en marcha una estrategia sin precedentes para contener al pez diablo (<em>Loricariidae</em>) en el Río La Silla. Más allá del retiro físico, cada jornada perfecciona técnicas selectivas y genera una base biométrica abierta para entender cómo se comporta esta población invasora y frenar el daño sobre nuestros sabinos centenarios y peces nativos.
+        </p>
+
+        <div class="franja-cifras-vivas">
+          <div class="cifra-viva">
+            <div class="num" id="nar-capturas">—</div>
+            <div class="desc">Ejemplares removidos en campo</div>
+          </div>
+          <div class="cifra-viva">
+            <div class="num" id="nar-biomasa">—</div>
+            <div class="desc">Kilogramos de biomasa retirada</div>
+          </div>
+          <div class="cifra-viva">
+            <div class="num" id="nar-jornadas">—</div>
+            <div class="desc">Jornadas documentadas (may–dic 2026)</div>
+          </div>
+          <div class="cifra-viva">
+            <div class="num" id="nar-talla-max">—</div>
+            <div class="desc">Longitud total máxima registrada</div>
+          </div>
+        </div>
+
+        <a class="btn-primario" href="index.html">
+          Explorar avances por segmento en el Monitor cartográfico →
+        </a>
+      </div>
+    </section>
+
+    <!-- ================= BLOQUE 2: DE MARAVILLA AMAZÓNICA A FUERZA EROSIVA ================= -->
+    <section class="seccion-narrativa alterna">
+      <div class="contenedor-editorial">
+        <h3>De maravilla amazónica a fuerza erosiva local</h3>
+        <p class="pregunta-detonadora">¿Por qué un pez «limpia peceras» está poniendo en riesgo a los sabinos centenarios de Monterrey?</p>
+
+        <div class="comparativa-dos-cols">
+          <div class="tarjeta-editorial origen-borde">
+            <h4>En su hábitat de origen (Cuenca del Amazonas)</h4>
+            <ul>
+              <li>La familia <em>Loricariidae</em> (~90 géneros y 680 especies) cumple un papel esencial en el equilibrio ecológico sudamericano.</li>
+              <li>Excavan túneles en bancos de arcilla inundables para proteger sus huevos bajo el celoso cuidado parental de los machos, armados con espinas pectorales rígidas.</li>
+              <li>Reciclan detritos del fondo y sus poblaciones son reguladas por grandes depredadores como nutrias gigantes y caimanes.</li>
+            </ul>
+          </div>
+          <div class="tarjeta-editorial alerta-borde">
+            <h4>En un río urbano confinado (Río La Silla)</h4>
+            <ul>
+              <li><strong>Erosión y colapso de sabinos:</strong> Sin bahías de inundación, sus galerías de anidación socavan las raíces de sabinos centenarios (<em>Taxodium mucronatum</em>) y comprometen taludes y andadores.</li>
+              <li><strong>Ventaja frente a la contaminación (hipoxia):</strong> Tragan aire hacia su estómago vascularizado para sobrevivir en pozas estancadas donde los peces nativos perecen.</li>
+              <li><strong>Desplazamiento y maduración acelerada:</strong> Ocupan pozas profundas en bancos densos y ya se registran hembras ovígenas de apenas 22 cm y 85 g.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Descanso pictográfico 1 -->
+        <div class="descanso-pictografico">
+          <figure class="figura-foto">
+            <img src="./img/Estructura_Pterygoplichthys.png" alt="Estructura acorazada de Pterygoplichthys" class="ampliable" />
+            <figcaption>
+              <strong>Armadura evolutiva fuera de su hábitat</strong>
+              Placas óseas y espinas rígidas de <em>Pterygoplichthys</em> (pez diablo) capturado en el Río La Silla.
+            </figcaption>
+          </figure>
+          <figure class="figura-foto">
+            <img src="./img/RLS_CA_Puesta_Sol_IMG_20260609_183817923_HDR.jpg" alt="Bosque de galería en el Río La Silla" class="ampliable" />
+            <figcaption>
+              <strong>El ecosistema que protegemos</strong>
+              Bosque de galería de sabinos en el sector Puesta del Sol, cuyas raíces y taludes están siendo socavados por galerías de anidación.
+            </figcaption>
+          </figure>
+        </div>
+
+        <p style="font-size:14.2px;color:#334155;">
+          <strong>¿Cómo llegó aquí?</strong> Comercializado por el acuarismo como «controlador natural de algas» y liberado irresponsablemente cuando crece demasiado. A nivel global, las especies exóticas invasoras son la <strong>2.ª causa de pérdida de biodiversidad</strong> (3.ª en México y 1.ª en islas, según CONABIO); sin embargo, el pleco aún no figura en las listas oficiales de especies invasoras de CONABIO.
+        </p>
+
+        <div class="linea-tiempo">
+          <div class="hito">
+            <div class="anio">2011</div>
+            <p>Primer registro ciudadano documentado en Nuevo León (Río Salado, Anáhuac).</p>
+          </div>
+          <div class="hito">
+            <div class="anio">2017</div>
+            <p>Primeros registros en Naturalista.mx (Presa de la Boca) y reportes en el Río La Silla (Parque Pipo, Guadalupe).</p>
+          </div>
+          <div class="hito">
+            <div class="anio">2022</div>
+            <p>Avistamientos reportados en La Herradura, en el límite entre Guadalupe y Monterrey.</p>
+          </div>
+          <div class="hito">
+            <div class="anio">2023</div>
+            <p>Alerta en medios por expansión hacia la Presa El Cuchillo (China) y el Río Ramos (Montemorelos).</p>
+          </div>
+          <div class="hito actual">
+            <div class="anio">2026</div>
+            <p>Arranque de jornadas sistemáticas PLECONTROL y nuevos reportes vecinales río arriba hasta Villa las Fuentes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BLOQUE 3: SALUD INTEGRAL DEL RÍO, ARROYO VIVO Y BIODIVERSIDAD ================= -->
+    <section class="seccion-narrativa">
+      <div class="contenedor-editorial">
+        <h3>Atender al pez diablo exige mirar la salud del río entero</h3>
+        <p class="pregunta-detonadora">Las descargas urbanas, los tributarios sin protección y la relación humana con el cauce definen el futuro del ecosistema.</p>
+
+        <!-- Integración de Arroyo Vivo (movido desde el punto del mapa) -->
+        <div class="recuadro-arroyo-vivo">
+          <h4>El caso Arroyo Vivo: por qué el control de plecos no puede aislarse de la cuenca</h4>
+          <p>
+            El Río La Silla recibe a mitad de su recorrido las aguas de <strong>Arroyo Vivo</strong> (conjunto de Arroyo Seco —mayormente canalizado— y Arroyo San Agustín), un tributario urbano que <strong>carece de protección como Área Natural Protegida</strong> y desemboca justo en la franja de traslape donde Monterrey y Guadalupe comparten responsabilidad.
+          </p>
+          <p>
+            Sobre ese arroyo, a menos de 500 metros de la confluencia, existe un registro de drenaje sanitario que colapsa recurrentemente tras cada temporada de lluvias debido a la saturación del suelo y al arrastre de sedimentos y residuos, vertiendo aguas negras hacia el corredor protegido. Como el pez diablo tolera aguas con bajo oxígeno (hipoxia) mucho mejor que los peces nativos, <strong>cada descarga contaminante amplía su ventaja competitiva</strong>.
+          </p>
+          <p>
+            El diagnóstico socioambiental generado previamente en el proyecto <em>Arroyo Vivo</em> (cofinanciado por Fundación FEMSA, Tecnológico de Monterrey y NOAA) hoy fundamenta el diseño operativo del Programa de Manejo Ciudadano 2027–2028 para dirigir humedales de tratamiento e infiltración hacia las fuentes reales de presión.
+          </p>
+        </div>
+
+        <!-- Descanso pictográfico 2: Arroyo Vivo y presiones -->
+        <div class="descanso-pictografico">
+          <figure class="figura-foto">
+            <img src="./img/Descarga_arroyo_vivo_rev_IMG_20261020_114056039_HDR.jpg" alt="Descarga recurrente sobre Arroyo Vivo" class="ampliable" />
+            <figcaption>
+              <strong>Descarga sobre Arroyo Vivo (Av. Revolución)</strong>
+              Punto de descarga recurrente sobre el arroyo tributario, aguas arriba de su ingreso al Río La Silla.
+            </figcaption>
+          </figure>
+          <figure class="figura-foto">
+            <img src="./img/RLS_LP_meandro_basura_IMG_20260620_185410242_HDR.jpg" alt="Acumulación de residuos en meandro del Río La Silla" class="ampliable" />
+            <figcaption>
+              <strong>Presiones acumuladas en el cauce</strong>
+              Arrastre de residuos sólidos y llantas en meandros del tramo La Pastora, que alteran la dinámica hidráulica y sanitaria.
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Mosaico de invasoras + Bloque Naturalista con nota de contexto -->
+        <div class="comparativa-dos-cols">
+          <div class="tarjeta-editorial">
+            <h4>El mosaico de invasoras en Nuevo León</h4>
+            <p>
+              En Nuevo León, el <strong>7.12%</strong> de las especies documentadas en ciencia ciudadana (883 de 12,391 en <a href="https://mexico.inaturalist.org/observations?introduced&place_id=11169&subview=map" target="_blank" rel="noopener" style="color:var(--verde-profundo);font-weight:600;">Naturalista.mx</a>, gracias a más de 21,000 observadores) han sido introducidas por acción humana.
+            </p>
+            <p>
+              En las riberas, el pleco convive con el <strong>carrizo gigante</strong> (<em>Arundo donax</em>), capaz de extraer más de 2,000 litros de agua por metro cuadrado al año (en el Río Santa Catarina cubrió el 23% del cauce, equivalente a ~460 millones de litros anuales), además de higuerilla, papiro, trueno y sombrilla japonesa.
+            </p>
+          </div>
+          <div class="tarjeta-editorial">
+            <h4>No todo exótico actúa igual</h4>
+            <p>
+              Mientras en un cauce despojado como el Río Santa Catarina el tepehuaje (<em>Leucaena leucocephala</em>) ha operado como especie pionera de sucesión (24% de cobertura antes de la tormenta Alberto), en un bosque de galería estable como el Río La Silla compite directamente con sabinos y sauces.
+            </p>
+            <p>
+              La ciudad actúa como un filtro que favorece a generalistas oportunistas y presiona a las <strong>34 especies amenazadas</strong> registradas en el polígono del río (castor americano, carpita roja, eslizón de la Sierra Madre Oriental, garza tigre y halcón peregrino).
+            </p>
+          </div>
+        </div>
+
+        <!-- Dato Naturalista movido desde el mapa con su explicación contextual -->
+        <div class="recuadro-naturalista">
+          <h4>Un escenario idóneo para reconciliar a la ciudad con su biodiversidad</h4>
+          <p id="texto-naturalista-vivo">
+            De acuerdo con los registros abiertos de ciencia ciudadana en <strong>iNaturalistMX</strong>, aunque la microcuenca del Río La Silla representa apenas el <strong>9.2%</strong> de la superficie de la Subcuenca RH24Bf, concentra el <strong>75.5%</strong> de las especies registradas, el <strong>63.9%</strong> de las especies amenazadas y el <strong>71.7%</strong> de las especies exóticas invasoras.
+          </p>
+          <p>
+            <strong>¿Cómo interpretar correctamente esta cifra?</strong> Esta concentración no significa necesariamente que el resto de la subcuenca carezca de vida silvestre, sino que refleja la <strong>alta probabilidad de encuentro entre personas y organismos</strong> en un corredor accesible, con caminos y parques urbanos. Precisamente por eso, estos datos demuestran que la microcuenca del Río La Silla es un <strong>escenario idóneo para mejorar la relación entre la población humana y la biodiversidad con la que comparte ecosistema</strong>: aquí es donde la educación ambiental, la ciencia ciudadana y el manejo corresponsable pueden generar el mayor impacto cultural y ecológico.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BLOQUE 4: MODELO DE 3 FRENTES, INFOGRAFÍAS Y GRÁFICAS VIVAS ================= -->
+    <section class="seccion-narrativa alterna">
+      <div class="contenedor-editorial">
+        <h3>Del empirismo al rigor: modelo ciudadano de 3 frentes</h3>
+        <p class="pregunta-detonadora">La erradicación total es utópica, pero el control poblacional sostenido es técnicamente viable.</p>
+
+        <div class="grid-tres">
+          <div class="tarjeta-rol">
+            <div class="num-frente">Frente 01 · En el cauce</div>
+            <h4>Equipo de pesca selectiva</h4>
+            <p>Extracción a pulmón en parejas con protocolos estrictos de seguridad personal: distancia de 5 a 7 m, arpones apuntando siempre hacia abajo, cuidado con espinas dorsales y pectorales, y prohibición de ingreso ante agua estancada, con espuma o coloración anómala.</p>
+          </div>
+          <div class="tarjeta-rol">
+            <div class="num-frente">Frente 02 · Ciencia ciudadana</div>
+            <h4>Auxiliares de campo y biometría</h4>
+            <p>Reciben ejemplares en mesa de acopio, aplican sacrificio físico inmediato y registran en KoboToolbox longitud total, longitud estándar, masa, sexo y fotografía ventral cenital (90°). Con financiamiento, este protocolo migrará a fotografía estandarizada para morfometría geométrica.</p>
+          </div>
+          <div class="tarjeta-rol">
+            <div class="num-frente">Frente 03 · Ribera y comunidad</div>
+            <h4>Embajadores ambientales</h4>
+            <p>Coordinan con autoridades la disposición adecuada de la biomasa y atienden directamente a los visitantes del río: socializan el propósito restaurativo, desactivan malas interpretaciones, instalan señalética e invitan a reportar avistamientos.</p>
+          </div>
+        </div>
+
+        <!-- Descanso pictográfico 3: Infografías de protocolo y roles -->
+        <div class="descanso-pictografico">
+          <figure class="figura-foto infografia">
+            <img src="./img/Infograf__registro_plecos.jpeg" alt="Guía de medición y protocolo de registro de pez diablo" class="ampliable" />
+            <figcaption>
+              <strong>Protocolo de biometría y registro (clic para ampliar)</strong>
+              Guía de campo para medición de Longitud Total, Longitud Estándar y fotografía ventral cenital.
+            </figcaption>
+          </figure>
+          <figure class="figura-foto infografia">
+            <img src="./img/Infograf_pescadores_ges_com.jpg" alt="Red de trabajo voluntario PLECONTROL: roles y seguridad" class="ampliable" />
+            <figcaption>
+              <strong>Roles, seguridad y mensajes clave (clic para ampliar)</strong>
+              Coordinación entre el equipo de pesca en el cauce y los embajadores ambientales en tierra.
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Gráficas vivas -->
+        <div class="grid-graficas">
+          <div class="caja-grafica">
+            <h4>Evolución operativa por jornada</h4>
+            <div class="sub-grafica">Capturas individuales (barras) y captura por unidad de esfuerzo estandarizada (línea)</div>
+            <div class="envoltura-canvas">
+              <canvas id="grafica-evolucion"></canvas>
+            </div>
+          </div>
+          <div class="caja-grafica">
+            <h4>Estructura de tallas observadas</h4>
+            <div class="sub-grafica" id="subtitulo-biometria">Distribución de longitud total (intervalos de 5 cm)</div>
+            <div class="envoltura-canvas">
+              <canvas id="grafica-tallas"></canvas>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:12px;color:#64748b;margin-top:10px;" id="nota-biometria-narrativa"></p>
+      </div>
+    </section>
+
+    <!-- ================= BLOQUE 5: ÉTICA Y DESTINO DE LA BIOMASA ================= -->
+    <section class="seccion-narrativa">
+      <div class="contenedor-editorial">
+        <h3>Ética ecológica y destino de la biomasa</h3>
+        <p class="pregunta-detonadora">Respuestas transparentes frente a las preguntas más sensibles sobre el control de especies invasoras.</p>
+
+        <details class="acordeon" open>
+          <summary>¿Por qué se sacrifica a los peces capturados?</summary>
+          <p>
+            Reconocemos y dignificamos la defensa de todas las formas de vida. El desequilibrio actual fue provocado por dinámicas humanas (comercio y liberación de mascotas). Tanto la normativa ambiental como la ética ecológica prohíben devolver especies invasoras al río; por ello se aplica un método de <strong>sacrificio físico inmediato</strong> al salir del agua para evitar la prolongación del sufrimiento. Evitamos difundir imágenes sensibles y promovemos un manejo responsable, nunca el exterminio desordenado.
+          </p>
+        </details>
+
+        <details class="acordeon">
+          <summary>¿Qué se hace con los peces retirados del río?</summary>
+          <p>
+            Buscamos que la biomasa extraída no sea desperdicio. Se gestiona con los municipios corresponsables su manejo adecuado, recomendando el <strong>compostaje termofílico</strong>. Paralelamente, se diseñan diagnósticos técnicos para evaluar aprovechamientos seguros (como harina para piensos animales o investigación gastronómica), siempre <strong>sujetos a satisfacer parámetros de inocuidad</strong> respecto a metales pesados, parásitos, patógenos humanos y microplásticos.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= BLOQUE 6: GLOSARIO Y REFERENCIAS ================= -->
+    <section class="seccion-narrativa alterna" style="padding-bottom:64px;">
+      <div class="contenedor-editorial">
+        <details class="acordeon">
+          <summary>Glosario técnico mínimo</summary>
+          <ul style="padding-left:18px;">
+            <li><strong>Loricariidae:</strong> Familia de bagres sudamericanos cubiertos por placas óseas y boca en forma de ventosa.</li>
+            <li><strong>Hipoxia:</strong> Niveles críticamente bajos de oxígeno disuelto en el agua.</li>
+            <li><strong>Hembras ovígenas:</strong> Ejemplares femeninos con hueva en desarrollo o listos para desovar.</li>
+            <li><strong>Longitud Total (LT) vs. Estándar (LE):</strong> LT mide del hocico al extremo de la aleta caudal; LE llega hasta la base carnosa de la cola.</li>
+            <li><strong>CPUE estandarizada:</strong> Captura por unidad de esfuerzo, calculada como individuos capturados por pescador por hora de trabajo.</li>
+            <li><strong>Evapotranspiración:</strong> Pérdida combinada de agua del suelo y transpiración de las plantas hacia la atmósfera.</li>
+          </ul>
+        </details>
+
+        <details class="acordeon">
+          <summary>Referencias verificables y crónicas originales</summary>
+          <ul style="padding-left:18px;">
+            <li>Lozano Garza, O. A. (2026). <em>Invasión y evolución (Partes 1 y 2)</em>. Publicado en <a href="https://filodehacha.substack.com" target="_blank" rel="noopener">filodehacha.substack.com</a> / El Río Suena.</li>
+            <li>Nico, L. G., Jelks, H. L., &amp; Tuten, T. (2009). Non-Native Suckermouth Armored Catfishes in Florida: Nest Burrows and Shoreline Conditions.</li>
+            <li>Armbruster, J. W. (1998). Modifications of the Digestive Tract for Holding Air in Loricariid Catfishes. <em>Copeia</em>.</li>
+            <li>Mendoza Alfaro, R. et al. (2010). Aquarium Trade as a Pathway for the Introduction of Invasive Species into Mexico.</li>
+            <li>Castillo Nava, D. (2024). Índice de riesgo ecológico por metales pesados en la ZMM (UANL).</li>
+            <li>Arredondo Uribe, O. A. (2025). Inventario base y riqueza de avifauna del ANPM Río La Silla (UANL).</li>
+            <li>Vargas Torres, C. C. (2025). Microplásticos y plásticos ultrafinos en suelos y sedimentos del Río Santa Catarina (UANL).</li>
+            <li>CONABIO (2023) y registros abiertos de <em>Naturalista.mx</em>.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Visor ampliado para fotografías e infografías -->
+  <div class="visor-ampliado" id="visor-ampliado" role="dialog" aria-label="Imagen ampliada">
+    <img id="visor-ampliado-img" src="" alt="" />
+  </div>
+
+  <script>
+    const RESUMEN_RESPALDO = {
+      ultima_actualizacion_utc: "2026-12-30T21:57:09Z",
+      nota_granularidad: "Los totales globales reflejan el conteo consolidado en campo; la distribución por segmento es aproximada en jornadas multitramo y la biometría individual corresponde a 4 actividades muestreadas.",
+      totales_operativos: { jornadas_unicas_n: 22, capturas_totales_n: 3288, biomasa_total_kg: 838.3 },
+      biometria_ejemplares: {
+        total_ejemplares_medidos: 150,
+        longitud_total_cm: { media: 28.48, max: 46.0 },
+        histograma_lt_5cm: [
+          { rango_cm: "10-15", min_cm: 10, frecuencia_n: 1 },
+          { rango_cm: "15-20", min_cm: 15, frecuencia_n: 3 },
+          { rango_cm: "20-25", min_cm: 20, frecuencia_n: 22 },
+          { rango_cm: "25-30", min_cm: 25, frecuencia_n: 39 },
+          { rango_cm: "30-35", min_cm: 30, frecuencia_n: 23 },
+          { rango_cm: "35-40", min_cm: 35, frecuencia_n: 12 },
+          { rango_cm: "40-45", min_cm: 40, frecuencia_n: 5 },
+          { rango_cm: "45-50", min_cm: 45, frecuencia_n: 1 }
+        ]
+      },
+      biodiversidad_ancla_inaturalist: {
+        proporcion_superficie_rh24bf_pct: 9.2,
+        proporcion_especies_rh24bf_pct: 75.5,
+        proporcion_especies_amenazadas_pct: 63.9,
+        proporcion_especies_invasoras_pct: 71.7
+      }
+    };
+
+    const fmtNum = (n) => (n !== null && n !== undefined && !Number.isNaN(Number(n)))
+      ? Number(n).toLocaleString('es-MX') : '—';
+    const fmtDec = (n, d = 1) => (n !== null && n !== undefined && !Number.isNaN(Number(n)))
+      ? Number(n).toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+
+    function fmtFechaCorta(isoStr) {
+      if (!isoStr) return '30/12/2026';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return String(isoStr).slice(0, 10);
+      return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    async function cargarJSON(ruta, respaldo = null) {
+      try {
+        const resp = await fetch(ruta, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return await resp.json();
+      } catch (err) {
+        console.warn(`No se pudo cargar ${ruta}:`, err.message);
+        return respaldo;
+      }
+    }
+
+    function crearGraficas(series, resumen) {
+      if (series && series.length) {
+        const etiquetas = series.map(s => `${s.fecha ? s.fecha.slice(5) : ''} (${s.segmento_id || ''})`);
+        new Chart(document.getElementById('grafica-evolucion'), {
+          type: 'bar',
+          data: {
+            labels: etiquetas,
+            datasets: [
+              {
+                label: 'Ejemplares capturados',
+                data: series.map(s => s.capturas_n || 0),
+                backgroundColor: 'rgba(16, 185, 129, 0.72)',
+                borderColor: '#059669',
+                borderWidth: 1,
+                yAxisID: 'y'
+              },
+              {
+                label: 'CPUE (ind / pescador·hr)',
+                data: series.map(s => s.cpue_estandarizada),
+                type: 'line',
+                borderColor: '#0284c7',
+                backgroundColor: '#0284c7',
+                tension: 0.3,
+                pointRadius: 3,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { font: { size: 10 }, maxRotation: 55 } },
+              y: { beginAtZero: true, title: { display: true, text: 'Ejemplares' } },
+              y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'CPUE' } }
+            }
+          }
+        });
+      }
+
+      const hist = (resumen.biometria_ejemplares && resumen.biometria_ejemplares.histograma_lt_5cm)
+        || RESUMEN_RESPALDO.biometria_ejemplares.histograma_lt_5cm;
+
+      new Chart(document.getElementById('grafica-tallas'), {
+        type: 'bar',
+        data: {
+          labels: hist.map(h => `${h.rango_cm} cm`),
+          datasets: [{
+            label: 'Frecuencia de ejemplares medidos',
+            data: hist.map(h => h.frecuencia_n),
+            backgroundColor: hist.map(h => (h.min_cm >= 25 ? 'rgba(239, 68, 68, 0.72)' : 'rgba(2, 132, 199, 0.72)')),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, title: { display: true, text: 'Individuos' } } }
+        }
+      });
+    }
+
+    // Lightbox para ampliar fotografías e infografías
+    const visor = document.getElementById('visor-ampliado');
+    const visorImg = document.getElementById('visor-ampliado-img');
+    document.querySelectorAll('img.ampliable').forEach(img => {
+      img.addEventListener('click', () => {
+        visorImg.src = img.src;
+        visorImg.alt = img.alt;
+        visor.classList.add('visible');
+      });
+    });
+    visor.addEventListener('click', () => visor.classList.remove('visible'));
+
+    (async function iniciar() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embebido') === '1' || params.get('embed') === '1') {
+        document.body.classList.add('modo-embebido');
+      }
+      const rutaDatos = (params.get('datos') || './data').replace(/\/$/, '');
+
+      const [resumen, series] = await Promise.all([
+        cargarJSON(`${rutaDatos}/resumen_global.json`, RESUMEN_RESPALDO),
+        cargarJSON(`${rutaDatos}/series_temporales.json`, [])
+      ]);
+
+      const r = resumen || RESUMEN_RESPALDO;
+      const t = r.totales_operativos || {};
+      const bio = r.biometria_ejemplares || {};
+      const ancla = r.biodiversidad_ancla_inaturalist || {};
+
+      document.getElementById('nar-capturas').textContent = fmtNum(t.capturas_totales_n);
+      document.getElementById('nar-biomasa').textContent = `${fmtDec(t.biomasa_total_kg, 1)} kg`;
+      document.getElementById('nar-jornadas').textContent = fmtNum(t.jornadas_unicas_n);
+      const maxLT = bio.longitud_total_cm && bio.longitud_total_cm.max ? `${fmtDec(bio.longitud_total_cm.max, 0)} cm` : '46 cm';
+      document.getElementById('nar-talla-max').textContent = maxLT;
+
+      const mediaLT = bio.longitud_total_cm ? fmtDec(bio.longitud_total_cm.media, 1) : '28.5';
+      const medidosN = bio.total_ejemplares_medidos || 150;
+      const fechaComp = fmtFechaCorta(r.ultima_actualizacion_utc);
+      document.getElementById('subtitulo-biometria').textContent =
+        `Distribución de longitud total (intervalos de 5 cm · media ${mediaLT} cm · ${medidosN} ejemplares medidos)`;
+      document.getElementById('nota-biometria-narrativa').innerHTML =
+        `<strong>Nota metodológica:</strong> ${r.nota_granularidad || ''} · <strong>Compilación de datos:</strong> ${fechaComp} · <strong>Publicación del sitio:</strong> 31/12/2026.`;
+
+      if (ancla.proporcion_superficie_rh24bf_pct) {
+        document.getElementById('texto-naturalista-vivo').innerHTML =
+          `De acuerdo con los registros abiertos de ciencia ciudadana en <strong>iNaturalistMX</strong>, aunque la microcuenca del Río La Silla representa apenas el <strong>${ancla.proporcion_superficie_rh24bf_pct}%</strong> de la superficie de la Subcuenca RH24Bf, concentra el <strong>${ancla.proporcion_especies_rh24bf_pct}%</strong> de las especies registradas, el <strong>${ancla.proporcion_especies_amenazadas_pct}%</strong> de las especies amenazadas y el <strong>${ancla.proporcion_especies_invasoras_pct}%</strong> de las especies exóticas invasoras.`;
+      }
+
+      crearGraficas(series, r);
+    })();
+  </script>
+</body>
+</html>

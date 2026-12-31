@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor cartográfico Río La Silla — PLECONTROL</title>
+
+  <!-- Tipografía Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- MapLibre GL JS v5 (compatible con VersaTiles) -->
+  <link href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+
+  <style>
+    :root {
+      --bg-primario: #f8fafc;
+      --bg-superficie: #ffffff;
+      --bg-tarjeta: rgba(255, 255, 255, 0.95);
+      --borde: #cbd5e1;
+      --borde-suave: #e2e8f0;
+      --texto-oscuro: #0f172a;
+      --texto-medio: #334155;
+      --texto-tenue: #64748b;
+      --verde-sabino: #059669;
+      --verde-profundo: #065f46;
+      --azul-caudal: #0284c7;
+      --cafe-municipio: #d4a373;
+      --ambar-alerta: #d97706;
+      --coral-critico: #dc2626;
+      --radio: 12px;
+      --sombra: 0 10px 28px rgba(15, 23, 42, 0.14);
+      --alto-barra: 58px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-primario);
+      color: var(--texto-oscuro);
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    /* Modo embebido para Google Sites (?embebido=1) */
+    body.modo-embebido { --alto-barra: 0px; }
+    body.modo-embebido .barra-superior { display: none; }
+
+    /* ================= BARRA DE NAVEGACIÓN SUPERIOR ================= */
+    .barra-superior {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--alto-barra);
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--borde);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 1000;
+      gap: 12px;
+    }
+
+    .marca-texto h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--texto-oscuro);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .marca-texto span {
+      display: block;
+      font-size: 11px;
+      color: var(--texto-tenue);
+      white-space: nowrap;
+    }
+
+    .nav-pestanas {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--borde-suave);
+    }
+
+    .enlace-pestana {
+      text-decoration: none;
+      color: var(--texto-medio);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .enlace-pestana:hover { color: var(--texto-oscuro); }
+    .enlace-pestana.activa {
+      background: var(--verde-sabino);
+      color: #ffffff;
+    }
+
+    .acciones-barra {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .selector-municipio-barra {
+      background: #ffffff;
+      color: var(--texto-oscuro);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      cursor: pointer;
+      max-width: 190px;
+    }
+
+    .btn-secundario {
+      background: #ffffff;
+      color: var(--texto-oscuro);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-secundario:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    /* ================= CONTENEDOR DEL MAPA ================= */
+    #vista-mapa {
+      position: fixed;
+      top: var(--alto-barra);
+      left: 0; right: 0; bottom: 0;
+      background: #1e293b;
+    }
+
+    #mapa {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tarjeta flotante de indicadores globales */
+    .tarjeta-indicadores {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 324px;
+      max-width: calc(100vw - 28px);
+      background: var(--bg-tarjeta);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    .tarjeta-encabezado {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--borde-suave);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tarjeta-encabezado h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--verde-profundo);
+      font-weight: 700;
+    }
+
+    .tarjeta-cuerpo { padding: 12px 14px; }
+    .tarjeta-indicadores.colapsada .tarjeta-cuerpo { display: none; }
+
+    .cuadricula-cifras {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .caja-cifra {
+      background: #f8fafc;
+      border: 1px solid var(--borde-suave);
+      border-radius: 9px;
+      padding: 9px 10px;
+    }
+
+    .caja-cifra .valor {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--texto-oscuro);
+      line-height: 1.15;
+    }
+
+    .caja-cifra .valor.verde { color: var(--verde-sabino); }
+    .caja-cifra .valor.azul { color: var(--azul-caudal); }
+
+    .caja-cifra .etiqueta {
+      font-size: 11px;
+      color: var(--texto-tenue);
+      margin-top: 2px;
+    }
+
+    .nota-metodologica-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--texto-tenue);
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 2px 0;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .nota-metodologica-btn:hover { color: var(--texto-oscuro); }
+
+    .icono-info {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 1px solid var(--texto-tenue);
+      display: inline-grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .nota-metodologica-texto {
+      display: none;
+      margin-top: 7px;
+      padding: 8px 10px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      font-size: 11.2px;
+      color: var(--texto-medio);
+      border-left: 3px solid var(--azul-caudal);
+    }
+
+    .nota-metodologica-texto.visible { display: block; }
+
+    /* Panel de capas */
+    .panel-capas {
+      position: absolute;
+      bottom: 24px;
+      left: 14px;
+      width: 324px;
+      max-width: calc(100vw - 28px);
+      max-height: 52vh;
+      background: var(--bg-tarjeta);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-capas.colapsada .capas-contenido { display: none; }
+
+    .capas-contenido {
+      padding: 10px 14px 12px;
+      overflow-y: auto;
+    }
+
+    .grupo-capas { margin-bottom: 11px; }
+    .grupo-capas:last-child { margin-bottom: 0; }
+
+    .grupo-titulo {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--texto-tenue);
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--borde-suave);
+      padding-bottom: 3px;
+    }
+
+    .opcion-capa {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.2px;
+      color: var(--texto-oscuro);
+      padding: 3.5px 0;
+      cursor: pointer;
+    }
+
+    .opcion-capa input {
+      margin-top: 3px;
+      accent-color: var(--verde-sabino);
+      cursor: pointer;
+    }
+
+    .muestra-color {
+      width: 11px; height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    .muestra-color.punto { border-radius: 50%; }
+
+    .subtexto-capa {
+      display: block;
+      font-size: 10.5px;
+      color: var(--texto-tenue);
+    }
+
+    /* Selector de mapa base */
+    .control-mapabase {
+      position: absolute;
+      top: 14px;
+      right: 54px;
+      background: var(--bg-tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 9px;
+      padding: 3px;
+      display: flex;
+      gap: 3px;
+      z-index: 20;
+      box-shadow: var(--sombra);
+    }
+
+    .btn-base {
+      border: none;
+      background: transparent;
+      color: var(--texto-medio);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-base.activo {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Leyenda rápida */
+    .leyenda-rapida {
+      position: absolute;
+      bottom: 24px;
+      right: 14px;
+      background: var(--bg-tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 11px;
+      color: var(--texto-oscuro);
+      z-index: 15;
+      box-shadow: var(--sombra);
+      max-width: 240px;
+    }
+
+    .leyenda-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .leyenda-item:first-child { margin-top: 0; }
+
+    .linea-muestra {
+      width: 18px; height: 4px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .ayuda-interaccion {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid var(--borde-suave);
+      font-size: 10.2px;
+      color: var(--texto-tenue);
+      line-height: 1.35;
+    }
+
+    /* Panel lateral de detalle (Segmento / Zona ANP / Municipio) */
+    .panel-detalle {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      bottom: 24px;
+      width: 420px;
+      max-width: calc(100vw - 28px);
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(calc(100% + 24px));
+      transition: transform 0.25s ease;
+    }
+
+    .panel-detalle.abierto { transform: translateX(0); }
+
+    .detalle-cabecera {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--borde-suave);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .detalle-cabecera h3 {
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--texto-oscuro);
+    }
+
+    .detalle-subtitulo {
+      font-size: 12px;
+      color: var(--texto-tenue);
+      margin-top: 3px;
+    }
+
+    .btn-cerrar {
+      background: #f1f5f9;
+      border: 1px solid var(--borde-suave);
+      color: var(--texto-medio);
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-cerrar:hover { background: #fee2e2; color: #b91c1c; }
+
+    /* Pestañas internas de la ficha (Información / Fotografías) */
+    .ficha-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--borde-suave);
+    }
+
+    .ficha-tab-btn {
+      border: 1px solid var(--borde-suave);
+      background: #ffffff;
+      color: var(--texto-medio);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .ficha-tab-btn.activa {
+      background: var(--verde-sabino);
+      border-color: var(--verde-sabino);
+      color: #ffffff;
+    }
+
+    .detalle-cuerpo {
+      padding: 14px 16px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .ficha-vista { display: none; }
+    .ficha-vista.activa { display: block; }
+
+    .fila-etiquetas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .etiqueta-estado {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .etq-mty { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .etq-gpe { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+    .etq-nl  { background: #d1fae5; color: #047857; border-color: #a7f3d0; }
+    .etq-sin { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+    .alerta-banner {
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .alerta-traslape {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+    }
+
+    .alerta-arroyo {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .bloque-ficha {
+      background: #f8fafc;
+      border: 1px solid var(--borde-suave);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 11px;
+    }
+
+    .bloque-ficha h4 {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--verde-profundo);
+      margin-bottom: 8px;
+    }
+
+    .bloque-ficha p {
+      font-size: 12.5px;
+      color: var(--texto-medio);
+      margin-bottom: 6px;
+    }
+
+    .bloque-ficha p:last-child { margin-bottom: 0; }
+
+    .metricas-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .metrica-mini-item {
+      background: #ffffff;
+      border: 1px solid var(--borde-suave);
+      border-radius: 7px;
+      padding: 7px;
+      text-align: center;
+    }
+
+    .metrica-mini-item .m-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--texto-oscuro);
+    }
+
+    .metrica-mini-item .m-lab {
+      font-size: 10px;
+      color: var(--texto-tenue);
+    }
+
+    .nota-suave {
+      font-size: 11px;
+      color: var(--texto-tenue);
+      font-style: italic;
+    }
+
+    /* Galería fotográfica en ficha */
+    .galeria-ficha {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .selector-foto {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      background: #ffffff;
+      color: var(--texto-oscuro);
+    }
+
+    .visor-foto-marco {
+      border: 1px solid var(--borde-suave);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f1f5f9;
+    }
+
+    .visor-foto-marco img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .visor-foto-pie {
+      padding: 10px 12px;
+      background: #ffffff;
+      border-top: 1px solid var(--borde-suave);
+      font-size: 12px;
+      color: var(--texto-medio);
+    }
+
+    .visor-foto-pie strong {
+      display: block;
+      color: var(--texto-oscuro);
+      margin-bottom: 2px;
+    }
+
+    .foto-vacia {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--texto-tenue);
+      font-size: 12.5px;
+      background: #f8fafc;
+      border: 1px dashed var(--borde);
+      border-radius: 10px;
+    }
+
+    .aviso-local {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(254, 243, 199, 0.96);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 40;
+      display: none;
+      max-width: 90vw;
+      box-shadow: var(--sombra);
+    }
+
+    /* Modal Programa 2027-2028 */
+    .modal-fondo {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+
+    .modal-fondo.visible { display: grid; }
+
+    .modal-caja {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--sombra);
+    }
+
+    .modal-caja h3 { font-size: 19px; color: var(--verde-profundo); margin-bottom: 10px; }
+    .modal-caja p { font-size: 13.5px; color: var(--texto-medio); margin-bottom: 12px; }
+
+    .cauces-lista {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .cauce-card {
+      background: #f8fafc;
+      border: 1px solid var(--borde-suave);
+      border-radius: 9px;
+      padding: 11px;
+    }
+
+    .cauce-card strong { color: var(--texto-oscuro); font-size: 13px; display: block; margin-bottom: 4px; }
+    .cauce-card span { font-size: 12px; color: var(--texto-medio); }
+
+    @media (max-width: 900px) {
+      .selector-municipio-barra, .marca-texto span { display: none; }
+      .control-mapabase { top: auto; bottom: 14px; right: 14px; }
+      .leyenda-rapida { display: none; }
+      .panel-capas { bottom: 60px; }
+      .cauces-lista { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= BARRA SUPERIOR ================= -->
+  <header class="barra-superior">
+    <div class="marca-texto">
+      <h1>Monitor cartográfico Río La Silla</h1>
+      <span>Subcuenca RH24Bf · PLECONTROL</span>
+    </div>
+
+    <div class="acciones-barra">
+      <select id="selector-municipio" class="selector-municipio-barra" aria-label="Seleccionar municipio">
+        <option value="">Ir a municipio...</option>
+      </select>
+      <button class="btn-secundario" id="btn-abrir-modal" type="button">Programa 2027–2028</button>
+    </div>
+  </header>
+
+  <!-- ================= MAPA INTERACTIVO ================= -->
+  <main id="vista-mapa">
+    <div id="mapa"></div>
+    <div id="aviso-local" class="aviso-local"></div>
+
+    <!-- Selector de mapa base -->
+    <div class="control-mapabase" role="group" aria-label="Estilo de mapa base">
+      <button class="btn-base activo" data-base="oscuro" type="button">Oscuro</button>
+      <button class="btn-base" data-base="claro" type="button">Claro</button>
+      <button class="btn-base" data-base="satelite" type="button">Satélite</button>
+    </div>
+
+    <!-- Tarjeta flotante de indicadores globales -->
+    <section class="tarjeta-indicadores" id="tarjeta-indicadores">
+      <div class="tarjeta-encabezado" id="toggle-indicadores">
+        <h2>Pulso Operativo PLECONTROL</h2>
+        <span id="flecha-indicadores" style="font-size:12px;color:#64748b;">▾</span>
+      </div>
+      <div class="tarjeta-cuerpo">
+        <div class="cuadricula-cifras">
+          <div class="caja-cifra">
+            <div class="valor verde" id="ind-capturas">—</div>
+            <div class="etiqueta">Ejemplares retirados</div>
+          </div>
+          <div class="caja-cifra">
+            <div class="valor azul" id="ind-biomasa">—</div>
+            <div class="etiqueta">Biomasa removida (kg)</div>
+          </div>
+          <div class="caja-cifra">
+            <div class="valor" id="ind-jornadas">—</div>
+            <div class="etiqueta">Jornadas registradas</div>
+          </div>
+          <div class="caja-cifra">
+            <div class="valor" id="ind-segmentos">—</div>
+            <div class="etiqueta">Tramos intervenidos / 26</div>
+          </div>
+        </div>
+
+        <button class="nota-metodologica-btn" id="btn-nota-metodologica" type="button">
+          <span class="icono-info">i</span>
+          <span>Nota metodológica y granularidad de datos</span>
+        </button>
+        <div class="nota-metodologica-texto" id="texto-nota-metodologica">
+          Los totales globales corresponden al conteo consolidado en campo. La distribución por segmento incluye aproximaciones en jornadas multitramo y la biometría individual cubre 4 actividades muestreadas. Con financiamiento se migrará a fotografía estandarizada y morfometría geométrica para el 100% de las capturas.
+        </div>
+      </div>
+    </section>
+
+    <!-- Selector de capas temáticas -->
+    <aside class="panel-capas" id="panel-capas">
+      <div class="tarjeta-encabezado" id="toggle-capas">
+        <h2>Capas de Exploración</h2>
+        <span id="flecha-capas" style="font-size:12px;color:#64748b;">▾</span>
+      </div>
+      <div class="capas-contenido">
+        <div class="grupo-capas">
+          <div class="grupo-titulo">1. Operación PLECONTROL</div>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="segmentos" checked />
+            <span class="muestra-color" style="background:#10b981;"></span>
+            <span>Segmentos operativos (26 tramos)<span class="subtexto-capa">Clic en línea para ficha técnica</span></span>
+          </label>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="accesos" />
+            <span class="muestra-color punto" style="background:#38bdf8;"></span>
+            <span>Puntos de acceso al cauce (11)</span>
+          </label>
+        </div>
+
+        <div class="grupo-capas">
+          <div class="grupo-titulo">2. Gobernanza y Normativa ANP</div>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="zon-mty" />
+            <span class="muestra-color" style="background:#0ea5e9;"></span>
+            <span>Zonificación ANP Monterrey<span class="subtexto-capa">Vigente (6 nov 2026) · Clic en polígono</span></span>
+          </label>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="zon-gpe" />
+            <span class="muestra-color" style="background:#f59e0b;"></span>
+            <span>Zonificación ANP Guadalupe<span class="subtexto-capa">Borrador sin vigor · Clic en polígono</span></span>
+          </label>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="zon-nl" />
+            <span class="muestra-color" style="background:#22c55e;"></span>
+            <span>Zonificación ANP Estatal La Pastora<span class="subtexto-capa">Resumen 2013 obsoleto · Clic en polígono</span></span>
+          </label>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="la-pastora" />
+            <span class="muestra-color" style="background:#a855f7;"></span>
+            <span>Sitios de interés La Pastora / Estadio</span>
+          </label>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="traslape" />
+            <span class="muestra-color" style="background:#fbbf24;"></span>
+            <span>Resaltar franja de traslape Mty–Gpe</span>
+          </label>
+        </div>
+
+        <div class="grupo-capas">
+          <div class="grupo-titulo">3. Presiones Confirmadas y Arroyo Vivo</div>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="arroyo-vivo" checked />
+            <span class="muestra-color" style="background:#06b6d4;"></span>
+            <span>Arroyo Vivo (Seco + San Agustín)<span class="subtexto-capa">Área inundable · Sin protección ANP</span></span>
+          </label>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="descargas" />
+            <span class="muestra-color punto" style="background:#ef4444;"></span>
+            <span>Descargas recurrentes confirmadas (11)</span>
+          </label>
+        </div>
+
+        <div class="grupo-capas">
+          <div class="grupo-titulo">4. Visión Subcuenca RH24Bf</div>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="municipios" checked />
+            <span class="muestra-color" style="background:#d4a373;"></span>
+            <span>Límites municipales<span class="subtexto-capa">Clic en etiqueta del nombre para ficha</span></span>
+          </label>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="microcuenca" />
+            <span class="muestra-color" style="background:#38bdf8;"></span>
+            <span>Microcuenca Río La Silla</span>
+          </label>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="rsc" />
+            <span class="muestra-color" style="background:#8b5cf6;"></span>
+            <span>Río Santa Catarina (SOSAC 2024)</span>
+          </label>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="subcuenca" />
+            <span class="muestra-color" style="background:#6366f1;"></span>
+            <span>Subcuenca RH24Bf y ANPs Federales</span>
+          </label>
+          <label class="opcion-capa">
+            <input type="checkbox" data-capa="red-hidro" />
+            <span class="muestra-color" style="background:#60a5fa;"></span>
+            <span>Red hidrográfica principal RH24Bf</span>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Leyenda rápida -->
+    <div class="leyenda-rapida">
+      <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">Segmentos PLECONTROL</div>
+      <div class="leyenda-item"><span class="linea-muestra" style="background:#ef4444;"></span> Alta extracción (&ge; 400 ind.)</div>
+      <div class="leyenda-item"><span class="linea-muestra" style="background:#10b981;"></span> Extracción activa (1–399 ind.)</div>
+      <div class="leyenda-item"><span class="linea-muestra" style="background:#38bdf8;"></span> Sin intervención aún (Meta 2027)</div>
+      <div class="leyenda-item"><span class="linea-muestra" style="background:#d4a373;"></span> Límite municipal</div>
+      <div class="ayuda-interaccion">
+        <strong>Cómo consultar fichas:</strong><br/>
+        • Segmentos: clic en línea<br/>
+        • Zonas ANP: clic en polígono<br/>
+        • Municipios: clic en etiqueta<br/>
+        • Accesos/Descargas: clic en punto
+      </div>
+    </div>
+
+    <!-- Panel lateral de detalle -->
+    <aside class="panel-detalle" id="panel-detalle" aria-live="polite">
+      <div class="detalle-cabecera">
+        <div>
+          <h3 id="detalle-titulo">Selecciona un elemento en el mapa</h3>
+          <div class="detalle-subtitulo" id="detalle-subtitulo">Haz clic en un segmento, zona ANP o etiqueta municipal</div>
+        </div>
+        <button class="btn-cerrar" id="btn-cerrar-detalle" type="button" aria-label="Cerrar panel">✕</button>
+      </div>
+      <div class="ficha-tabs">
+        <button class="ficha-tab-btn activa" id="ficha-tab-info" type="button">Información</button>
+        <button class="ficha-tab-btn" id="ficha-tab-fotos" type="button">Fotografías</button>
+      </div>
+      <div class="detalle-cuerpo">
+        <div id="ficha-vista-info" class="ficha-vista activa"></div>
+        <div id="ficha-vista-fotos" class="ficha-vista"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ================= MODAL: PROGRAMA DE MANEJO CIUDADANO 2027-2028 ================= -->
+  <div class="modal-fondo" id="modal-programa" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-caja">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="modal-titulo" style="margin:0;">Programa de Manejo Ciudadano Río La Silla 2027–2028</h3>
+        <button class="btn-cerrar" id="btn-cerrar-modal" type="button" aria-label="Cerrar ventana">✕</button>
+      </div>
+      <p>
+        Este monitor cartográfico es el piloto operativo de una plataforma de gobernanza diseñada para superar la fragmentación entre las tres Áreas Naturales Protegidas del río (Estatal, Monterrey y Guadalupe), profesionalizar empleos verdes locales y escalar hacia el Río Santa Catarina y la Subcuenca RH24Bf.
+      </p>
+      <div class="cauces-lista">
+        <div class="cauce-card">
+          <strong>Río Saludable</strong>
+          <span>Restauración y resiliencia: control de pez diablo y flora invasora, prevención de incendios, viveros nativos e infraestructura verde en Arroyo Vivo.</span>
+        </div>
+        <div class="cauce-card">
+          <strong>Río Nuestro</strong>
+          <span>Manejo sostenible y agencia ciudadana: senderos seguros, Anfitriones del Río, embajadoras territoriales y Agenda Ciudadana pública.</span>
+        </div>
+        <div class="cauce-card">
+          <strong>Río Consciente</strong>
+          <span>Cultura ecológica y monitoreo participativo: profesionalización de GuardaRíos, ciencia ciudadana, calidad de agua y este tablero público.</span>
+        </div>
+        <div class="cauce-card">
+          <strong>Fondo del Cauce</strong>
+          <span>Administración transparente, articulación interinstitucional y co-inversión público-privada para dar continuidad a las capacidades locales.</span>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#64748b;margin-bottom:0;">
+        Alianza técnica: Pronatura Noreste A.C. + Cataliza Estudio / Resiliencia Territorial S.C. · Articulación con colectivos y ciudadanía de la Subcuenca RH24Bf.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CATÁLOGO DE FOTOGRAFÍAS (Alojadas en ./img/ dentro del repo GitHub)
+       ========================================================================= */
+    const CATALOGO_FOTOS = {
+      segmentos: {
+        'BA': [
+          { archivo: './img/EquipoPlecontrol_BA_capturas.jpeg', titulo: 'Mesa de acopio y registro — Bienestar Animal', pie: 'Equipo PLECONTROL registrando capturas en el tramo Bienestar Animal.' }
+        ],
+        'CA': [
+          { archivo: './img/EquipoPlecontrolRio_CA.jpeg', titulo: 'Equipo ciudadano en el cauce — Central de Abastos', pie: 'Brigada voluntaria PLECONTROL operando bajo el bosque de galería.' },
+          { archivo: './img/RLS_CA_EquipoPescando_20261206.jpg', titulo: 'Jornada de pesca selectiva (dic 2026)', pie: 'Extracción en parejas en el tramo Central de Abastos.' },
+          { archivo: './img/RLS_CA_Puesta_Sol_IMG_20260609_183817923_HDR.jpg', titulo: 'Bosque de galería — Sector Puesta del Sol', pie: 'Vista del corredor ripario y taludes en el tramo Central de Abastos.' },
+          { archivo: './img/RLS_CA_BajopuenteLasAmericas_IMG_20260620_184030865_HDR.jpg', titulo: 'Acceso / Bajo puente Las Américas', pie: 'Condiciones del cauce y punto de referencia bajo Av. Las Américas.' }
+        ],
+        'HV': [
+          { archivo: './img/EquipoPlecontrol_HV_EPesca2.jpg', titulo: 'Equipo de pesca — La Herradura', pie: 'Jornada de extracción en el tramo La Herradura - Valle del Contry.' },
+          { archivo: './img/RLS_HV_ValleDelContry_IMG_20241031_103524919.jpg', titulo: 'Cauce en Valle del Contry', pie: 'Poza y riberas en el tramo La Herradura - Valle del Contry.' }
+        ],
+        'AH': [
+          { archivo: './img/Descarga_arroyo_vivo_rev_IMG_20261020_114056039_HDR.jpg', titulo: 'Descarga sobre Arroyo Vivo (Av. Revolución)', pie: 'Punto crítico aguas arriba de la confluencia con el Río La Silla.' },
+          { archivo: './img/Arroyo_vivo_LaCampana_IMG_20220122_115346314.jpg', titulo: 'Arroyo Vivo — Sector La Campana', pie: 'Cauce tributario urbano sin figura de protección ANP.' },
+          { archivo: './img/RLS_AH_NuevoSur_Arroyo%20seco_IMG_20220804_072233325_HDR.jpg', titulo: 'Confluencia Arroyo Seco — Sector Nuevo Sur', pie: 'Encuentro del cauce de Arroyo Seco con el Río La Silla en Ancón del Huajuco.' }
+        ],
+        'LP': [
+          { archivo: './img/RLS_LP_IMG_20251113_171841513_HDR.jpg', titulo: 'Acceso y cauce — La Pastora', pie: 'Vista del corredor ripario en el tramo La Pastora.' },
+          { archivo: './img/RLS_LP_meandro_basura_IMG_20260620_185410242_HDR.jpg', titulo: 'Acumulación de residuos en meandro', pie: 'Residuos sólidos urbanos y llantas incrustadas en el meandro.' },
+          { archivo: './img/RLS_LP_Puente_DIF_Capullos_IMG_20260526_163620961_HDR.jpg', titulo: 'Puente sector DIF Capullos', pie: 'Punto de referencia y monitoreo en el tramo La Pastora.' }
+        ],
+        'PE': [
+          { archivo: './img/RLS_PE_IMG_20241022_110430901_HDR.jpg', titulo: 'Sabinos — Parque Ecológico Río La Silla', pie: 'Bosque de galería en el extremo oriente del ANP Estatal.' },
+          { archivo: './img/RLS_PE_2_IMG_20241022_110430901_HDR.jpg', titulo: 'Cauce y márgenes — Parque Ecológico', pie: 'Vista panorámica del tramo Parque Ecológico Río La Silla.' },
+          { archivo: './img/RLS_PE_RiberasDelRio_IMG_20240530_092939143_HDR.jpg', titulo: 'Sector Riberas del Río', pie: 'Márgenes y acceso peatonal en Riberas del Río.' }
+        ],
+        'PNa': [
+          { archivo: './img/EquipoPlecontrol_PNa.jpeg', titulo: 'Brigada en Parque Natural Río La Silla', pie: 'Equipo PLECONTROL durante jornada en el tramo Parque Natural RLS.' }
+        ],
+        'CS': [
+          { archivo: './img/RLS_CS_VillaLasFuentes_IMG_20261009_180146172.jpg', titulo: 'Cauce — Calle Sabinos / Villa las Fuentes', pie: 'Vegetación riparia en el tramo Calle Sabinos.' }
+        ],
+        'EZ': [
+          { archivo: './img/RLS_EZ_IMG_20261009_174405217_HDR.jpg', titulo: 'Zona Núcleo — La Estanzuela', pie: 'Cauce limpio y bosque ripario conservado en La Estanzuela.' },
+          { archivo: './img/RLS_EZ_IMG_20261009_174407828.jpg', titulo: 'Márgenes conservadas — La Estanzuela', pie: 'Tramo de recarga hídrica y alta integridad ecológica.' }
+        ]
+      },
+      zonas: {
+        'NL-ZA-PR': [
+          { archivo: './img/RLS_LP_IMG_20251113_171841513_HDR.jpg', titulo: 'Zona de Preservación — La Pastora', pie: 'Bosque de galería dentro del ANP Estatal NPELP.' },
+          { archivo: './img/RLS_HV_ValleDelContry_IMG_20241031_103524919.jpg', titulo: 'Polígono occidental — La Herradura', pie: 'Tramo occidental de preservación del ANP Estatal.' }
+        ],
+        'NL-ZA-RC': [
+          { archivo: './img/RLS_CA_Puesta_Sol_IMG_20260609_183817923_HDR.jpg', titulo: 'Zona de Recuperación — Puesta del Sol', pie: 'Tramo sujeto a restauración riparia en el ANP Estatal.' },
+          { archivo: './img/RLS_PE_IMG_20241022_110430901_HDR.jpg', titulo: 'Extremo oriente — Parque Ecológico', pie: 'Sabinos y cauce en zona de recuperación.' }
+        ],
+        'MTY-Z6': [
+          { archivo: './img/EquipoPlecontrol_PNa.jpeg', titulo: 'Subzona Uso Público — Parque Natural RLS', pie: 'Operación ciudadana en la subzona de Uso Público de Monterrey.' }
+        ],
+        'MTY-Z9': [
+          { archivo: './img/RLS_EZ_IMG_20261009_174405217_HDR.jpg', titulo: 'Zona Núcleo — La Estanzuela', pie: 'Subzona de Uso Restringido en Monterrey.' }
+        ]
+      },
+      municipios: {
+        'Monterrey': [
+          { archivo: './img/RLS_EZ_IMG_20261009_174405217_HDR.jpg', titulo: 'Cuenca media-alta en Monterrey (La Estanzuela)', pie: 'Corredor Biológico Ripario con Programa de Manejo vigente (nov 2026).' },
+          { archivo: './img/EquipoPlecontrol_PNa.jpeg', titulo: 'Parque Natural Río La Silla (Monterrey)', pie: 'Participación ciudadana en el ANP Municipal de Monterrey.' }
+        ],
+        'Guadalupe': [
+          { archivo: './img/EquipoPlecontrolRio_CA.jpeg', titulo: 'Corredor Río La Silla en Guadalupe', pie: 'Jornadas ciudadanas en los límites de Guadalupe y ANP Estatal.' },
+          { archivo: './img/RLS_PE_IMG_20241022_110430901_HDR.jpg', titulo: 'Parque Ecológico Río La Silla (Guadalupe)', pie: 'Bosque de galería de sabinos en Guadalupe.' }
+        ]
+      }
+    };
+
+    const RESUMEN_RESPALDO = {
+      ultima_actualizacion_utc: "2026-12-30T21:57:09Z",
+      nota_granularidad: "Los totales globales reflejan el conteo consolidado en campo; la distribución por segmento es aproximada en jornadas multitramo y la biometría individual corresponde a 4 actividades muestreadas.",
+      totales_operativos: {
+        jornadas_unicas_n: 22,
+        segmentos_intervenidos_n: 6,
+        capturas_totales_n: 3288,
+        biomasa_total_kg: 838.3,
+        esfuerzo_total_hrs: 121.0,
+        cpue_global_ponderada: 6.0552,
+        segmentos_totales_n: 26
+      },
+      corte_municipal: []
+    };
+
+    const estadoApp = {
+      resumen: RESUMEN_RESPALDO,
+      segmentosGeo: null,
+      municipiosGeo: null,
+      mapa: null,
+      mapaBaseActual: 'oscuro',
+      rutaDatos: './data'
+    };
+
+    const fmtNum = (n) => (n !== null && n !== undefined && !Number.isNaN(Number(n)))
+      ? Number(n).toLocaleString('es-MX') : '—';
+
+    const fmtDec = (n, d = 1) => (n !== null && n !== undefined && !Number.isNaN(Number(n)))
+      ? Number(n).toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+
+    function fmtFechaCorta(isoStr) {
+      if (!isoStr) return '30/12/2026';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return String(isoStr).slice(0, 10);
+      return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    async function cargarJSON(ruta, respaldo = null) {
+      try {
+        const resp = await fetch(ruta, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return await resp.json();
+      } catch (err) {
+        console.warn(`No se pudo cargar ${ruta}:`, err.message);
+        return respaldo;
+      }
+    }
+
+    function calcularBounds(geojson) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const recorrer = (coords) => {
+        if (!Array.isArray(coords)) return;
+        if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+          if (coords[0] < minX) minX = coords[0];
+          if (coords[0] > maxX) maxX = coords[0];
+          if (coords[1] < minY) minY = coords[1];
+          if (coords[1] > maxY) maxY = coords[1];
+        } else {
+          coords.forEach(recorrer);
+        }
+      };
+      if (geojson.type === 'FeatureCollection') {
+        geojson.features.forEach(f => f.geometry && recorrer(f.geometry.coordinates));
+      } else if (geojson.geometry) {
+        recorrer(geojson.geometry.coordinates);
+      }
+      return Number.isFinite(minX) ? [[minX, minY], [maxX, maxY]] : null;
+    }
+
+    function calcularCentroideAprox(feature) {
+      const b = calcularBounds(feature);
+      if (!b) return null;
+      return [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
+    }
+
+    /* =========================================================================
+       2. INDICADORES GLOBALES (SIN BLOQUE NATURALISTA)
+       ========================================================================= */
+    function poblarIndicadores() {
+      const r = estadoApp.resumen || RESUMEN_RESPALDO;
+      const t = r.totales_operativos || {};
+      document.getElementById('ind-capturas').textContent = fmtNum(t.capturas_totales_n);
+      document.getElementById('ind-biomasa').textContent = fmtDec(t.biomasa_total_kg, 1);
+      document.getElementById('ind-jornadas').textContent = fmtNum(t.jornadas_unicas_n);
+      document.getElementById('ind-segmentos').textContent = fmtNum(t.segmentos_intervenidos_n);
+      const fechaComp = fmtFechaCorta(r.ultima_actualizacion_utc);
+      const baseNota = r.nota_granularidad || RESUMEN_RESPALDO.nota_granularidad;
+      document.getElementById('texto-nota-metodologica').innerHTML =
+        `${baseNota} Con financiamiento se migrará a fotografía estandarizada y morfometría geométrica para el 100% de las capturas.<br/><br/><strong>Compilación de datos:</strong> ${fechaComp} · <strong>Publicación del sitio:</strong> 31/12/2026.`;
+    }
+    }
+
+    /* =========================================================================
+       3. GESTIÓN DE FICHAS LATERALES + PESTAÑA DE FOTOGRAFÍAS
+       ========================================================================= */
+    function activarTabFicha(cual) {
+      document.getElementById('ficha-tab-info').classList.toggle('activa', cual === 'info');
+      document.getElementById('ficha-tab-fotos').classList.toggle('activa', cual === 'fotos');
+      document.getElementById('ficha-vista-info').classList.toggle('activa', cual === 'info');
+      document.getElementById('ficha-vista-fotos').classList.toggle('activa', cual === 'fotos');
+    }
+
+    function renderizarGaleriaFicha(listaFotos) {
+      const cont = document.getElementById('ficha-vista-fotos');
+      const btnTab = document.getElementById('ficha-tab-fotos');
+      const n = listaFotos ? listaFotos.length : 0;
+      btnTab.textContent = `Fotografías (${n})`;
+
+      if (!n) {
+        cont.innerHTML = `
+          <div class="foto-vacia">
+            <strong>Sin fotografías cargadas aún para este elemento.</strong><br/><br/>
+            Para agregar fotos, súbelas a la carpeta <code>img/</code> en GitHub y regístralas en el catálogo fotográfico. Por convención, en tramos con punto de acceso se incluye la fotografía del acceso.
+          </div>`;
+        return;
+      }
+
+      const opciones = listaFotos.map((f, i) => `<option value="${i}">${i + 1}. ${f.titulo}</option>`).join('');
+      cont.innerHTML = `
+        <div class="galeria-ficha">
+          <select id="selector-foto-ficha" class="selector-foto" aria-label="Elegir fotografía">
+            ${opciones}
+          </select>
+          <div class="visor-foto-marco">
+            <img id="img-ficha-activa" src="${listaFotos[0].archivo}" alt="${listaFotos[0].titulo}"
+                 onerror="this.style.display='none';document.getElementById('img-ficha-fallback').style.display='block';" />
+            <div id="img-ficha-fallback" class="foto-vacia" style="display:none;border:none;border-radius:0;">
+              Imagen pendiente de subir a <code>${listaFotos[0].archivo}</code>
+            </div>
+            <div class="visor-foto-pie">
+              <strong id="pie-foto-titulo">${listaFotos[0].titulo}</strong>
+              <span id="pie-foto-desc">${listaFotos[0].pie || ''}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('selector-foto-ficha').addEventListener('change', (e) => {
+        const idx = Number(e.target.value);
+        const foto = listaFotos[idx];
+        const img = document.getElementById('img-ficha-activa');
+        const fb = document.getElementById('img-ficha-fallback');
+        fb.style.display = 'none';
+        fb.innerHTML = `Imagen pendiente de subir a <code>${foto.archivo}</code>`;
+        img.style.display = 'block';
+        img.src = foto.archivo;
+        img.alt = foto.titulo;
+        document.getElementById('pie-foto-titulo').textContent = foto.titulo;
+        document.getElementById('pie-foto-desc').textContent = foto.pie || '';
+      });
+    }
+
+    function abrirPanelDetalle(titulo, subtitulo, htmlInfo, listaFotos = []) {
+      document.getElementById('detalle-titulo').textContent = titulo;
+      document.getElementById('detalle-subtitulo').textContent = subtitulo;
+      document.getElementById('ficha-vista-info').innerHTML = htmlInfo;
+      renderizarGaleriaFicha(listaFotos);
+      activarTabFicha('info');
+      document.getElementById('panel-detalle').classList.add('abierto');
+    }
+
+    function cerrarPanelDetalle() {
+      document.getElementById('panel-detalle').classList.remove('abierto');
+      if (!estadoApp.mapa) return;
+      if (estadoApp.mapa.getLayer('municipios-seleccion')) {
+        estadoApp.mapa.setFilter('municipios-seleccion', ['==', 'nom_mun', '']);
+      }
+      if (estadoApp.mapa.getLayer('segmentos-seleccion')) {
+        estadoApp.mapa.setFilter('segmentos-seleccion', ['==', 'id', '']);
+      }
+    }
+
+    /* --- FICHA 1: SEGMENTO (clic en línea) --- */
+    function mostrarFichaSegmento(p) {
+      const badges = [];
+      if (p.anp_mty) badges.push('<span class="etiqueta-estado etq-mty">ANP Monterrey</span>');
+      if (p.anp_gpe) badges.push('<span class="etiqueta-estado etq-gpe">ANP Guadalupe</span>');
+      if (p.anp_nl)  badges.push('<span class="etiqueta-estado etq-nl">ANP Estatal La Pastora</span>');
+      if (!p.anp_mty && !p.anp_gpe && !p.anp_nl) badges.push('<span class="etiqueta-estado etq-sin">Sin ANP formal</span>');
+
+      const subzonas = Array.isArray(p.subzonas_cod)
+        ? p.subzonas_cod.join(', ')
+        : (typeof p.subzonas_cod === 'string' ? p.subzonas_cod.replace(/[\[\]"]/g, '') : 'Sin asignar');
+
+      let accesosTxt = 'Sin punto de acceso registrado aún';
+      if (Array.isArray(p.accesos_nombres) && p.accesos_nombres.length > 0) {
+        accesosTxt = p.accesos_nombres.join(' · ');
+      } else if (typeof p.accesos_nombres === 'string' && p.accesos_nombres.length > 2) {
+        try {
+          const parsed = JSON.parse(p.accesos_nombres);
+          if (Array.isArray(parsed) && parsed.length) accesosTxt = parsed.join(' · ');
+        } catch { accesosTxt = p.accesos_nombres; }
+      }
+
+      let alertasHTML = '';
+      if (p.traslape_flag === true || p.traslape_flag === 'true') {
+        alertasHTML += `
+          <div class="alerta-banner alerta-traslape">
+            <strong>⚠ Franja de traslape intermunicipal (Monterrey–Guadalupe)</strong><br/>
+            ${p.conflicto_normativo || 'Discrepancia de límite municipal y categoría de manejo entre ambos ayuntamientos.'}
+          </div>`;
+      }
+      if (p.nodo_arroyo_vivo === true || p.nodo_arroyo_vivo === 'true') {
+        alertasHTML += `
+          <div class="alerta-banner alerta-arroyo">
+            <strong>Zona de influencia de Arroyo Vivo</strong><br/>
+            Recibe el caudal del tributario urbano Arroyo Vivo (sin ANP) y escurrimientos de la descarga sanitaria recurrente ubicada sobre el arroyo.
+          </div>`;
+      }
+
+      const capturas = Number(p.capturas_totales_n || 0);
+      const biomasa = Number(p.biomasa_totales_kg || 0);
+      const jornadas = Number(p.jornadas_n || 0);
+      const cpueTxt = p.cpue_estandarizada ? `${fmtDec(p.cpue_estandarizada, 2)} ind/pesc·h` : 'Sin cálculo';
+      const notaTramo = capturas > 0
+        ? 'Granularidad aproximada en jornadas multitramo; los totales globales reflejan el conteo consolidado.'
+        : 'Tramo prioritario por habilitar dentro del Programa de Manejo Ciudadano 2027–2028.';
+
+      const obsCampo = (p.obs_campo && String(p.obs_campo).trim() && p.obs_campo !== 'null')
+        ? p.obs_campo : 'Sin observaciones específicas registradas en esta corrida.';
+
+      const htmlInfo = `
+        <div class="fila-etiquetas">${badges.join('')}</div>
+        ${alertasHTML}
+        <div class="bloque-ficha">
+          <h4>1. Desempeño PLECONTROL</h4>
+          <div class="metricas-mini">
+            <div class="metrica-mini-item">
+              <div class="m-val" style="color:#059669;">${fmtNum(capturas)}</div>
+              <div class="m-lab">Capturas</div>
+            </div>
+            <div class="metrica-mini-item">
+              <div class="m-val" style="color:#0284c7;">${fmtDec(biomasa, 1)} kg</div>
+              <div class="m-lab">Biomasa</div>
+            </div>
+            <div class="metrica-mini-item">
+              <div class="m-val">${fmtNum(jornadas)}</div>
+              <div class="m-lab">Jornadas</div>
+            </div>
+          </div>
+          <p><strong>Esfuerzo / Rendimiento:</strong> ${fmtDec(p.esfuerzo_total_hrs || 0, 1)} hrs · CPUE: ${cpueTxt}</p>
+          <p class="nota-suave">${notaTramo}</p>
+        </div>
+        <div class="bloque-ficha">
+          <h4>2. Marco Normativo y Operación</h4>
+          <p><strong>Subzonas intersectadas:</strong> ${subzonas || 'Pendiente'}</p>
+          <p><strong>Estatus jurídico real:</strong> ${p.estatus_normativo || 'No especificado'}</p>
+          <p><strong>Implicaciones operativas:</strong> ${p.implicacion_plecontrol || 'Aplicar protocolo estándar de bajo impacto y aviso a autoridades.'}</p>
+        </div>
+        <div class="bloque-ficha">
+          <h4>3. Logística y Observaciones de Campo</h4>
+          <p><strong>Puntos de acceso cercanos:</strong> ${accesosTxt}</p>
+          <p><strong>Observaciones de campo:</strong> ${obsCampo}</p>
+        </div>
+        <div class="bloque-ficha">
+          <h4>4. Riesgo Sanitario e Hídrico</h4>
+          <p><strong>Diagnóstico de vulnerabilidad:</strong> ${p.riesgo_sanitario_hidrico || 'En evaluación continua'}</p>
+          <p><strong>Descargas recurrentes confirmadas (&lt;200 m):</strong> ${Number(p.num_descargas_cercanas || 0)}</p>
+        </div>
+      `;
+
+      const longKm = p.longitud_km ? fmtDec(p.longitud_km, 2) : fmtDec((p.longitud_m || 0) / 1000, 2);
+      const fotosSeg = CATALOGO_FOTOS.segmentos[p.id] || [];
+      abrirPanelDetalle(
+        `${p.nombre || p.id}`,
+        `Segmento ${p.id} · Longitud: ${longKm} km · ${p.municipio_tramo || ''}`,
+        htmlInfo,
+        fotosSeg
+      );
+    }
+
+    /* --- FICHA 2: ZONA DE ANP (clic en polígono de zonificación) --- */
+    function mostrarFichaZonaANP(p) {
+      const claseBadge = p.instrumento === 'MTY' ? 'etq-mty' : (p.instrumento === 'GPE' ? 'etq-gpe' : 'etq-nl');
+      const areaTxt = p.area_km2 ? `${fmtDec(Number(p.area_km2) * 100, 2)} ha (${fmtDec(p.area_km2, 3)} km²)` : 'No especificada';
+
+      const htmlInfo = `
+        <div class="fila-etiquetas">
+          <span class="etiqueta-estado ${claseBadge}">${p.instrumento_nombre || p.instrumento || 'ANP'}</span>
+          ${p.id_zona ? `<span class="etiqueta-estado etq-sin">Clave: ${p.id_zona}</span>` : ''}
+        </div>
+
+        <div class="bloque-ficha">
+          <h4>Estatus Jurídico y Administración</h4>
+          <p><strong>Estatus del instrumento:</strong> ${p.estatus_juridico || 'En revisión'}</p>
+          <p><strong>Autoridad / Responsable:</strong> ${p.responsable || 'No especificado'}</p>
+          <p><strong>Categoría / Subzona:</strong> ${p.categoria_manejo || p.subzona || 'Sin clasificar'}</p>
+          <p><strong>Superficie del polígono:</strong> ${areaTxt}</p>
+        </div>
+
+        <div class="bloque-ficha">
+          <h4>Contexto y Recurso Protegido</h4>
+          <p>${p.recurso_protegido || 'Bosque de galería / ecosistema ripario del Río La Silla.'}</p>
+        </div>
+
+        <div class="bloque-ficha">
+          <h4>Disposiciones Normativas</h4>
+          <p><strong>Actividades permitidas:</strong> ${p.disp_permite || 'Consultar disposiciones generales del Programa de Manejo.'}</p>
+          <p><strong>Actividades prohibidas:</strong> ${p.disp_prohibe || 'Descargas contaminantes, extracción no autorizada de fauna nativa, alteración de cauce y fuego.'}</p>
+        </div>
+
+        <div class="bloque-ficha">
+          <h4>Implicaciones para PLECONTROL</h4>
+          <p>${p.impl_plecontrol || 'Operar bajo protocolo ciudadano de bajo impacto, con aviso previo a la autoridad correspondiente.'}</p>
+        </div>
+      `;
+
+      const fotosZona = CATALOGO_FOTOS.zonas[p.id_zona] || [];
+      abrirPanelDetalle(
+        p.nombre || p.subzona || 'Zona ANP',
+        `Zonificación normativa · ${p.instrumento_nombre || p.instrumento || ''}`,
+        htmlInfo,
+        fotosZona
+      );
+    }
+
+    /* --- FICHA 3: MUNICIPIO (clic únicamente en etiqueta del nombre o selector superior) --- */
+    function calcularRespaldoMunicipal(nombreMun) {
+      if (!estadoApp.segmentosGeo || !estadoApp.segmentosGeo.features) return null;
+      const nom = nombreMun.toLowerCase();
+      const segs = estadoApp.segmentosGeo.features.filter(f => {
+        const p = f.properties || {};
+        if (nom.includes('monterrey')) return Boolean(p.anp_mty);
+        if (nom.includes('guadalupe')) return Boolean(p.anp_gpe || p.anp_nl || (!p.anp_mty));
+        return false;
+      });
+      if (!segs.length) return null;
+      return {
+        longitud_rio_km: segs.reduce((acc, f) => acc + Number(f.properties.longitud_km || 0), 0),
+        num_segmentos: segs.length,
+        capturas_totales_n: segs.reduce((acc, f) => acc + Number(f.properties.capturas_totales_n || 0), 0),
+        biomasa_totales_kg: segs.reduce((acc, f) => acc + Number(f.properties.biomasa_totales_kg || 0), 0),
+        num_accesos: segs.reduce((acc, f) => acc + Number(f.properties.num_accesos || 0), 0),
+        num_descargas_confirmadas: segs.reduce((acc, f) => acc + Number(f.properties.num_descargas_cercanas || 0), 0)
+      };
+    }
+
+    function mostrarFichaMunicipio(p, featureGeo = null) {
+      const nom = p.nom_mun || 'Municipio';
+      let longKm = Number(p.longitud_rio_km || 0);
+      let numSeg = Number(p.num_segmentos || 0);
+      let capturas = Number(p.capturas_totales_n || 0);
+      let biomasa = Number(p.biomasa_totales_kg || 0);
+      let accesos = Number(p.num_accesos || 0);
+      let descargas = Number(p.num_descargas_confirmadas || 0);
+      let usoRespaldo = false;
+
+      if (numSeg === 0 && (nom.toLowerCase().includes('monterrey') || nom.toLowerCase().includes('guadalupe'))) {
+        const resp = calcularRespaldoMunicipal(nom);
+        if (resp) {
+          longKm = resp.longitud_rio_km;
+          numSeg = resp.num_segmentos;
+          capturas = resp.capturas_totales_n;
+          biomasa = resp.biomasa_totales_kg;
+          accesos = resp.num_accesos;
+          descargas = resp.num_descargas_confirmadas;
+          usoRespaldo = true;
+        }
+      }
+
+      const htmlInfo = `
+        <div class="fila-etiquetas">
+          <span class="etiqueta-estado ${p.rol_rls && p.rol_rls.includes('núcleo') ? 'etq-nl' : 'etq-sin'}">${p.rol_rls || 'Subcuenca RH24Bf'}</span>
+          ${p.cve_mun ? `<span class="etiqueta-estado etq-sin">Clave INEGI: ${p.cve_mun}</span>` : ''}
+        </div>
+
+        <div class="bloque-ficha">
+          <h4>Corte Territorial y Normativo</h4>
+          <p><strong>Tramo del Río La Silla monitoreado:</strong> ${fmtDec(longKm, 2)} km (${fmtNum(numSeg)} segmentos operativos)</p>
+          <p><strong>Estatus del Programa de Manejo:</strong> ${p.estatus_programa_manejo || 'Sin instrumento específico para RLS'}</p>
+        </div>
+
+        <div class="bloque-ficha">
+          <h4>Corte Operativo PLECONTROL</h4>
+          <div class="metricas-mini">
+            <div class="metrica-mini-item">
+              <div class="m-val" style="color:#059669;">${fmtNum(capturas)}</div>
+              <div class="m-lab">Capturas</div>
+            </div>
+            <div class="metrica-mini-item">
+              <div class="m-val" style="color:#0284c7;">${fmtDec(biomasa, 1)} kg</div>
+              <div class="m-lab">Biomasa</div>
+            </div>
+            <div class="metrica-mini-item">
+              <div class="m-val">${fmtNum(accesos)}</div>
+              <div class="m-lab">Accesos</div>
+            </div>
+          </div>
+          ${usoRespaldo ? '<p class="nota-suave">Métricas agregadas por adscripción jurisdiccional de segmentos (incluye tramos en traslape intermunicipal).</p>' : ''}
+        </div>
+
+        <div class="bloque-ficha">
+          <h4>Presiones y Corresponsabilidad</h4>
+          <p><strong>Descargas recurrentes confirmadas en tramos:</strong> ${fmtNum(descargas)}</p>
+          <p><strong>Horizonte de gobernanza:</strong> El Programa de Manejo Ciudadano 2027–2028 articula capacidades locales, convenios intermunicipales y coinversión para cerrar brechas de saneamiento, vigilancia y restauración.</p>
+        </div>
+      `;
+
+      const fotosMun = CATALOGO_FOTOS.municipios[nom] || [];
+      abrirPanelDetalle(nom, 'Corte territorial municipal · Subcuenca RH24Bf', htmlInfo, fotosMun);
+
+      if (estadoApp.mapa && estadoApp.mapa.getLayer('municipios-seleccion')) {
+        estadoApp.mapa.setFilter('municipios-seleccion', ['==', 'nom_mun', nom]);
+      }
+      if (featureGeo && estadoApp.mapa) {
+        const bounds = calcularBounds(featureGeo);
+        if (bounds) estadoApp.mapa.fitBounds(bounds, { padding: 60, maxZoom: 13.5, duration: 700 });
+      }
+    }
+
+    /* =========================================================================
+       4. MAPA INTERACTIVO (MAPLIBRE GL JS v5 + VERSATILES SHADOW)
+       ========================================================================= */
+    const ESTILOS_BASE = {
+      oscuro: 'https://tiles.versatiles.org/assets/styles/shadow/style.json',
+      claro: 'https://tiles.versatiles.org/assets/styles/graybeard/style.json',
+      satelite: {
+        version: 8,
+        glyphs: 'https://tiles.versatiles.org/assets/glyphs/{fontstack}/{range}.pbf',
+        sources: {
+          'fondo-satelite': {
+            type: 'raster',
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+            tileSize: 256,
+            attribution: '© Esri World Imagery'
+          }
+        },
+        layers: [{ id: 'capa-fondo', type: 'raster', source: 'fondo-satelite' }]
+      }
+    };
+
+    async function agregarCapasAlMapa(map) {
+      const base = estadoApp.rutaDatos;
+      const rutasGeo = {
+        segmentos: `${base}/segmentos.geojson`,
+        accesos: `${base}/accesos.geojson`,
+        descargas: `${base}/descargas.geojson`,
+        zonificaciones: `${base}/zonificaciones_anp.geojson`,
+        municipios: `${base}/municipios.geojson`,
+        arroyoVivo: `${base}/arroyo_vivo.geojson`,
+        laPastora: `${base}/la_pastora_interes.geojson`,
+        microcuenca: `${base}/microcuenca_rls.geojson`,
+        rsc: `${base}/rio_santa_catarina.geojson`,
+        subcuenca: `${base}/subcuenca_rh24bf.geojson`,
+        anpsFed: `${base}/anps_federales_rh24bf.geojson`,
+        redHidro: `${base}/red_hidrografica_rh24bf.geojson`
+      };
+
+      const vacio = { type: 'FeatureCollection', features: [] };
+      const resultados = await Promise.all(
+        Object.entries(rutasGeo).map(async ([k, url]) => [k, await cargarJSON(url, vacio)])
+      );
+      const geo = Object.fromEntries(resultados);
+
+      estadoApp.segmentosGeo = geo.segmentos;
+      estadoApp.municipiosGeo = geo.municipios;
+
+      if (!geo.segmentos.features || geo.segmentos.features.length === 0) {
+        const aviso = document.getElementById('aviso-local');
+        aviso.textContent = 'Modo vista previa: coloca este archivo junto a ./data/ y abre http://localhost:8000 (o GitHub Pages).';
+        aviso.style.display = 'block';
+      }
+
+      // Generar capa puntual de etiquetas para municipios (clic exclusivo en etiqueta)
+      const etiquetasMunGeo = {
+        type: 'FeatureCollection',
+        features: (geo.municipios.features || []).map(f => {
+          const centro = calcularCentroideAprox(f);
+          if (!centro) return null;
+          return {
+            type: 'Feature',
+            properties: { ...f.properties },
+            geometry: { type: 'Point', coordinates: centro }
+          };
+        }).filter(Boolean)
+      };
+
+      // Poblar selector rápido de municipios
+      const selMun = document.getElementById('selector-municipio');
+      if (selMun.options.length <= 1) {
+        const listaMun = (geo.municipios.features && geo.municipios.features.length)
+          ? geo.municipios.features.map(f => f.properties.nom_mun).filter(Boolean).sort()
+          : ['Monterrey', 'Guadalupe'];
+        listaMun.forEach(nom => {
+          const opt = document.createElement('option');
+          opt.value = nom;
+          opt.textContent = nom;
+          selMun.appendChild(opt);
+        });
+      }
+
+      // Registrar fuentes
+      Object.entries(geo).forEach(([k, data]) => {
+        if (!map.getSource(k)) map.addSource(k, { type: 'geojson', data });
+      });
+      if (!map.getSource('municipios-etiquetas')) {
+        map.addSource('municipios-etiquetas', { type: 'geojson', data: etiquetasMunGeo });
+      }
+
+      // --- CAPAS DE CONTEXTO SUBCUENCA ---
+      map.addLayer({
+        id: 'capa-subcuenca',
+        type: 'fill',
+        source: 'subcuenca',
+        layout: { visibility: 'none' },
+        paint: { 'fill-color': '#6366f1', 'fill-opacity': 0.12 }
+      });
+      map.addLayer({
+        id: 'capa-subcuenca-borde',
+        type: 'line',
+        source: 'subcuenca',
+        layout: { visibility: 'none' },
+        paint: { 'line-color': '#818cf8', 'line-width': 1.8, 'line-dasharray': [4, 2] }
+      });
+      map.addLayer({
+        id: 'capa-anps-fed',
+        type: 'fill',
+        source: 'anpsFed',
+        layout: { visibility: 'none' },
+        paint: { 'fill-color': '#22c55e', 'fill-opacity': 0.16, 'fill-outline-color': '#4ade80' }
+      });
+      map.addLayer({
+        id: 'capa-red-hidro',
+        type: 'line',
+        source: 'redHidro',
+        layout: { visibility: 'none' },
+        paint: { 'line-color': '#60a5fa', 'line-width': 1.1, 'line-opacity': 0.65 }
+      });
+      map.addLayer({
+        id: 'capa-microcuenca',
+        type: 'line',
+        source: 'microcuenca',
+        layout: { visibility: 'none' },
+        paint: { 'line-color': '#38bdf8', 'line-width': 2.2, 'line-dasharray': [3, 2] }
+      });
+      map.addLayer({
+        id: 'capa-rsc',
+        type: 'fill',
+        source: 'rsc',
+        layout: { visibility: 'none' },
+        paint: { 'fill-color': '#8b5cf6', 'fill-opacity': 0.35, 'fill-outline-color': '#c4b5fd' }
+      });
+
+      // --- LÍMITES MUNICIPALES (CAFÉ CLARO BIEN VISIBLE + ETIQUETAS CLICKEABLES) ---
+      map.addLayer({
+        id: 'capa-municipios-line',
+        type: 'line',
+        source: 'municipios',
+        layout: { visibility: 'visible' },
+        paint: {
+          'line-color': '#d4a373',
+          'line-width': 2.2,
+          'line-opacity': 0.9,
+          'line-dasharray': [5, 3]
+        }
+      });
+      map.addLayer({
+        id: 'municipios-seleccion',
+        type: 'line',
+        source: 'municipios',
+        filter: ['==', 'nom_mun', ''],
+        paint: { 'line-color': '#f5cba7', 'line-width': 4 }
+      });
+
+      // --- ZONIFICACIONES ANP (POLÍGONOS CLICKEABLES) ---
+      map.addLayer({
+        id: 'capa-zon-mty',
+        type: 'fill',
+        source: 'zonificaciones',
+        filter: ['==', ['get', 'instrumento'], 'MTY'],
+        layout: { visibility: 'none' },
+        paint: { 'fill-color': '#0ea5e9', 'fill-opacity': 0.34, 'fill-outline-color': '#7dd3fc' }
+      });
+      map.addLayer({
+        id: 'capa-zon-gpe',
+        type: 'fill',
+        source: 'zonificaciones',
+        filter: ['==', ['get', 'instrumento'], 'GPE'],
+        layout: { visibility: 'none' },
+        paint: { 'fill-color': '#f59e0b', 'fill-opacity': 0.32, 'fill-outline-color': '#fcd34d' }
+      });
+      map.addLayer({
+        id: 'capa-zon-nl',
+        type: 'fill',
+        source: 'zonificaciones',
+        filter: ['==', ['get', 'instrumento'], 'NL'],
+        layout: { visibility: 'none' },
+        paint: { 'fill-color': '#22c55e', 'fill-opacity': 0.34, 'fill-outline-color': '#86efac' }
+      });
+      map.addLayer({
+        id: 'capa-la-pastora',
+        type: 'fill',
+        source: 'laPastora',
+        layout: { visibility: 'none' },
+        paint: { 'fill-color': '#a855f7', 'fill-opacity': 0.38, 'fill-outline-color': '#e9d5ff' }
+      });
+
+      // --- ARROYO VIVO (SOLO POLÍGONOS, SIN PUNTO NARANJA) ---
+      map.addLayer({
+        id: 'capa-arroyo-vivo',
+        type: 'fill',
+        source: 'arroyoVivo',
+        layout: { visibility: 'visible' },
+        paint: { 'fill-color': '#06b6d4', 'fill-opacity': 0.30, 'fill-outline-color': '#22d3ee' }
+      });
+
+      // --- 26 SEGMENTOS PLECONTROL (LÍNEAS CLICKEABLES) ---
+      map.addLayer({
+        id: 'capa-traslape',
+        type: 'line',
+        source: 'segmentos',
+        filter: ['==', ['get', 'traslape_flag'], true],
+        layout: { visibility: 'none', 'line-cap': 'round' },
+        paint: { 'line-color': '#fbbf24', 'line-width': 12, 'line-opacity': 0.45 }
+      });
+      map.addLayer({
+        id: 'capa-segmentos',
+        type: 'line',
+        source: 'segmentos',
+        layout: { visibility: 'visible', 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-width': ['case', ['>', ['coalesce', ['get', 'capturas_totales_n'], 0], 0], 6, 4],
+          'line-color': [
+            'case',
+            ['>=', ['coalesce', ['get', 'capturas_totales_n'], 0], 400], '#ef4444',
+            ['>', ['coalesce', ['get', 'capturas_totales_n'], 0], 0], '#10b981',
+            '#38bdf8'
+          ]
+        }
+      });
+      map.addLayer({
+        id: 'capa-segmentos-clic',
+        type: 'line',
+        source: 'segmentos',
+        layout: { visibility: 'visible' },
+        paint: { 'line-width': 16, 'line-opacity': 0 }
+      });
+      map.addLayer({
+        id: 'segmentos-seleccion',
+        type: 'line',
+        source: 'segmentos',
+        filter: ['==', 'id', ''],
+        layout: { 'line-cap': 'round' },
+        paint: { 'line-color': '#ffffff', 'line-width': 8, 'line-opacity': 0.92 }
+      });
+
+      // --- PUNTOS OPERATIVOS (ACCESOS Y DESCARGAS) ---
+      map.addLayer({
+        id: 'capa-accesos',
+        type: 'circle',
+        source: 'accesos',
+        layout: { visibility: 'none' },
+        paint: {
+          'circle-radius': 6.5,
+          'circle-color': '#38bdf8',
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#0f172a'
+        }
+      });
+      map.addLayer({
+        id: 'capa-descargas',
+        type: 'circle',
+        source: 'descargas',
+        layout: { visibility: 'none' },
+        paint: {
+          'circle-radius': 6.5,
+          'circle-color': '#ef4444',
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#ffffff'
+        }
+      });
+
+      // --- ETIQUETAS CLICKEABLES DE MUNICIPIOS (POR ENCIMA PARA NO CHOCAR) ---
+      map.addLayer({
+        id: 'capa-municipios-etiquetas',
+        type: 'symbol',
+        source: 'municipios-etiquetas',
+        layout: {
+          visibility: 'visible',
+          'text-field': ['concat', '▸ ', ['get', 'nom_mun']],
+          'text-font': ['noto_sans_bold'],
+          'text-size': 12.5,
+          'text-transform': 'uppercase',
+          'text-letter-spacing': 0.06,
+          'text-allow-overlap': false
+        },
+        paint: {
+          'text-color': '#f5cba7',
+          'text-halo-color': '#0f172a',
+          'text-halo-width': 2
+        }
+      });
+
+      // Ajustar cámara a los 26 segmentos
+      const boundsSeg = calcularBounds(geo.segmentos);
+      if (boundsSeg) {
+        map.fitBounds(boundsSeg, { padding: { top: 70, bottom: 70, left: 350, right: 60 }, duration: 0 });
+      }
+
+      // --- JERARQUÍA DE INTERACCIÓN SIN CONFLICTOS ---
+      const capasCursor = [
+        'capa-segmentos-clic',
+        'capa-zon-mty', 'capa-zon-gpe', 'capa-zon-nl',
+        'capa-municipios-etiquetas',
+        'capa-descargas', 'capa-accesos'
+      ];
+      capasCursor.forEach(id => {
+        map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
+        map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
+      });
+
+      // Clic unificado respetando prioridad: Puntos > Etiqueta Municipio > Línea Segmento > Polígono Zona ANP
+      map.on('click', (e) => {
+        // 1. Puntos (descargas / accesos)
+        const hitPuntos = map.queryRenderedFeatures(e.point, {
+          layers: ['capa-descargas', 'capa-accesos'].filter(id => map.getLayer(id))
+        });
+        if (hitPuntos.length) {
+          const feat = hitPuntos[0];
+          const p = feat.properties;
+          if (feat.layer.id === 'capa-descargas') {
+            new maplibregl.Popup({ maxWidth: '290px' })
+              .setLngLat(e.lngLat)
+              .setHTML(`<div style="color:#0f172a;font-size:12.5px;"><strong>Descarga confirmada en campo</strong><p style="margin-top:4px;">${p.Name || p.Title || p.ID || 'Punto registrado'}</p>${p.Date ? `<p style="font-size:11px;color:#475569;margin-top:3px;">Fecha de registro: ${p.Date}</p>` : ''}</div>`)
+              .addTo(map);
+          } else {
+            new maplibregl.Popup({ maxWidth: '260px' })
+              .setLngLat(e.lngLat)
+              .setHTML(`<div style="color:#0f172a;font-size:12.5px;"><strong>Punto de acceso PLECONTROL</strong><p style="margin-top:4px;">${p.Name || p.Nombre || 'Acceso al cauce'}</p></div>`)
+              .addTo(map);
+          }
+          return;
+        }
+
+        // 2. Etiqueta de municipio (exclusivo por etiqueta)
+        const hitEtqMun = map.queryRenderedFeatures(e.point, {
+          layers: ['capa-municipios-etiquetas'].filter(id => map.getLayer(id))
+        });
+        if (hitEtqMun.length) {
+          const props = hitEtqMun[0].properties;
+          const polyFeat = (estadoApp.municipiosGeo && estadoApp.municipiosGeo.features)
+            ? estadoApp.municipiosGeo.features.find(f => f.properties.nom_mun === props.nom_mun)
+            : null;
+          mostrarFichaMunicipio(props, polyFeat);
+          return;
+        }
+
+        // 3. Línea de segmento Plecontrol
+        const hitSeg = map.queryRenderedFeatures(e.point, {
+          layers: ['capa-segmentos-clic'].filter(id => map.getLayer(id))
+        });
+        if (hitSeg.length) {
+          const feat = hitSeg[0];
+          map.setFilter('segmentos-seleccion', ['==', 'id', feat.properties.id]);
+          mostrarFichaSegmento(feat.properties);
+          return;
+        }
+
+        // 4. Polígono de zonificación ANP (Monterrey / Guadalupe / Estatal)
+        const hitZonas = map.queryRenderedFeatures(e.point, {
+          layers: ['capa-zon-mty', 'capa-zon-gpe', 'capa-zon-nl'].filter(id => map.getLayer(id))
+        });
+        if (hitZonas.length) {
+          mostrarFichaZonaANP(hitZonas[0].properties);
+        }
+      });
+
+      sincronizarVisibilidadCapas();
+    }
+
+    const MAPA_CHECKBOX_CAPAS = {
+      'segmentos': ['capa-segmentos', 'capa-segmentos-clic'],
+      'accesos': ['capa-accesos'],
+      'zon-mty': ['capa-zon-mty'],
+      'zon-gpe': ['capa-zon-gpe'],
+      'zon-nl': ['capa-zon-nl'],
+      'la-pastora': ['capa-la-pastora'],
+      'traslape': ['capa-traslape'],
+      'arroyo-vivo': ['capa-arroyo-vivo'],
+      'descargas': ['capa-descargas'],
+      'municipios': ['capa-municipios-line', 'capa-municipios-etiquetas'],
+      'microcuenca': ['capa-microcuenca'],
+      'rsc': ['capa-rsc'],
+      'subcuenca': ['capa-subcuenca', 'capa-subcuenca-borde', 'capa-anps-fed'],
+      'red-hidro': ['capa-red-hidro']
+    };
+
+    function sincronizarVisibilidadCapas() {
+      const map = estadoApp.mapa;
+      if (!map) return;
+      document.querySelectorAll('input[data-capa]').forEach(chk => {
+        const vis = chk.checked ? 'visible' : 'none';
+        (MAPA_CHECKBOX_CAPAS[chk.dataset.capa] || []).forEach(id => {
+          if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
+        });
+      });
+    }
+
+    function iniciarMapa() {
+      const map = new maplibregl.Map({
+        container: 'mapa',
+        style: ESTILOS_BASE.oscuro,
+        center: [-100.245, 25.645],
+        zoom: 11.8
+      });
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      estadoApp.mapa = map;
+      map.on('load', () => agregarCapasAlMapa(map));
+    }
+
+    /* =========================================================================
+       5. EVENTOS DE INTERFAZ Y ARRANQUE
+       ========================================================================= */
+    document.getElementById('ficha-tab-info').addEventListener('click', () => activarTabFicha('info'));
+    document.getElementById('ficha-tab-fotos').addEventListener('click', () => activarTabFicha('fotos'));
+    document.getElementById('btn-cerrar-detalle').addEventListener('click', cerrarPanelDetalle);
+
+    document.getElementById('toggle-indicadores').addEventListener('click', () => {
+      const box = document.getElementById('tarjeta-indicadores');
+      box.classList.toggle('colapsada');
+      document.getElementById('flecha-indicadores').textContent = box.classList.contains('colapsada') ? '▸' : '▾';
+    });
+
+    document.getElementById('toggle-capas').addEventListener('click', () => {
+      const box = document.getElementById('panel-capas');
+      box.classList.toggle('colapsada');
+      document.getElementById('flecha-capas').textContent = box.classList.contains('colapsada') ? '▸' : '▾';
+    });
+
+    document.getElementById('btn-nota-metodologica').addEventListener('click', () => {
+      document.getElementById('texto-nota-metodologica').classList.toggle('visible');
+    });
+
+    document.querySelectorAll('input[data-capa]').forEach(chk => {
+      chk.addEventListener('change', sincronizarVisibilidadCapas);
+    });
+
+    document.querySelectorAll('.btn-base').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tipo = btn.dataset.base;
+        if (tipo === estadoApp.mapaBaseActual || !estadoApp.mapa) return;
+        estadoApp.mapaBaseActual = tipo;
+        document.querySelectorAll('.btn-base').forEach(b => b.classList.remove('activo'));
+        btn.classList.add('activo');
+        estadoApp.mapa.setStyle(ESTILOS_BASE[tipo]);
+        estadoApp.mapa.once('style.load', () => agregarCapasAlMapa(estadoApp.mapa));
+      });
+    });
+
+    document.getElementById('selector-municipio').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (!val) return;
+      const chkMun = document.querySelector('input[data-capa="municipios"]');
+      if (chkMun && !chkMun.checked) {
+        chkMun.checked = true;
+        sincronizarVisibilidadCapas();
+      }
+      if (estadoApp.municipiosGeo && estadoApp.municipiosGeo.features) {
+        const feat = estadoApp.municipiosGeo.features.find(f => f.properties.nom_mun === val);
+        if (feat) {
+          mostrarFichaMunicipio(feat.properties, feat);
+          return;
+        }
+      }
+      const corte = (estadoApp.resumen.corte_municipal || []).find(m => m.nom_mun === val);
+      if (corte) mostrarFichaMunicipio(corte, null);
+    });
+
+    const modal = document.getElementById('modal-programa');
+    document.getElementById('btn-abrir-modal').addEventListener('click', () => modal.classList.add('visible'));
+    document.getElementById('btn-cerrar-modal').addEventListener('click', () => modal.classList.remove('visible'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('visible'); });
+
+    (async function iniciar() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embebido') === '1' || params.get('embed') === '1') {
+        document.body.classList.add('modo-embebido');
+      }
+      if (params.get('datos')) {
+        estadoApp.rutaDatos = params.get('datos').replace(/\/$/, '');
+      }
+      const resumenVivo = await cargarJSON(`${estadoApp.rutaDatos}/resumen_global.json`, RESUMEN_RESPALDO);
+      estadoApp.resumen = resumenVivo || RESUMEN_RESPALDO;
+      poblarIndicadores();
+      iniciarMapa();
+    })();
+  </script>
+</body>
+</html>

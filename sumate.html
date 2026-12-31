@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Súmate a PLECONTROL — Río La Silla</title>
+
+  <!-- Tipografías Inter y Merriweather -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-claro: #f8fafc;
+      --bg-blanco: #ffffff;
+      --borde: #cbd5e1;
+      --borde-suave: #e2e8f0;
+      --texto-oscuro: #0f172a;
+      --texto-medio: #334155;
+      --texto-tenue: #64748b;
+      --verde-sabino: #059669;
+      --verde-profundo: #065f46;
+      --azul-caudal: #0284c7;
+      --alto-barra: 58px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-claro);
+      color: var(--texto-oscuro);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Modo embebido para Google Sites (?embebido=1) */
+    body.modo-embebido { --alto-barra: 0px; }
+    body.modo-embebido .barra-superior { display: none; }
+
+    /* ================= BARRA SUPERIOR ================= */
+    .barra-superior {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--alto-barra);
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--borde);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 1000;
+    }
+
+    .marca-texto h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--texto-oscuro);
+      letter-spacing: -0.01em;
+    }
+
+    .marca-texto span {
+      display: block;
+      font-size: 11px;
+      color: var(--texto-tenue);
+    }
+
+    /* ================= SECCIONES ================= */
+    .contenido-principal {
+      margin-top: var(--alto-barra);
+    }
+
+    .contenedor-editorial {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .seccion-narrativa {
+      padding: 54px 24px;
+      border-bottom: 1px solid var(--borde-suave);
+    }
+
+    .seccion-narrativa.alterna { background: var(--bg-blanco); }
+
+    .seccion-narrativa.oscura {
+      background: #0f172a;
+      color: #f1f5f9;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .seccion-narrativa h2,
+    .seccion-narrativa h3 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: clamp(22px, 3.2vw, 28px);
+      margin-bottom: 10px;
+      color: inherit;
+    }
+
+    .pregunta-detonadora {
+      font-size: 16px;
+      color: var(--verde-profundo);
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .seccion-narrativa.oscura .pregunta-detonadora { color: #6ee7b7; }
+
+    /* 5 preguntas ecología urbana */
+    .grid-preguntas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .tarjeta-pregunta {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .tarjeta-pregunta .num-p {
+      font-size: 11px;
+      font-weight: 700;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .tarjeta-pregunta h4 { font-size: 15px; margin-bottom: 8px; color: #ffffff; }
+    .tarjeta-pregunta p { font-size: 13.2px; color: #cbd5e1; }
+
+    /* Descansos pictográficos */
+    .descanso-pictografico {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 26px 0;
+    }
+
+    .figura-foto {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .figura-foto img {
+      width: 100%;
+      height: 270px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .figura-foto figcaption {
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: var(--texto-medio);
+      border-top: 1px solid var(--borde-suave);
+    }
+
+    .figura-foto figcaption strong {
+      color: var(--texto-oscuro);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Tarjetas editoriales y grids */
+    .grid-cuatro {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .grid-tres {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .grid-dos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .tarjeta-editorial {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .tarjeta-editorial.verde-borde  { border-top: 4px solid var(--verde-sabino); }
+    .tarjeta-editorial.origen-borde { border-top: 4px solid var(--azul-caudal); }
+
+    .tarjeta-editorial h4 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: var(--texto-oscuro);
+    }
+
+    .tarjeta-editorial p {
+      font-size: 14px;
+      color: var(--texto-medio);
+    }
+
+    .tarjeta-rol {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .tarjeta-rol .num-frente {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--verde-profundo);
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .tarjeta-rol h4 { font-size: 16px; margin-bottom: 8px; }
+    .tarjeta-rol p { font-size: 13.8px; color: var(--texto-medio); }
+
+    /* Tarjetas de contacto y comunidad */
+    .tarjeta-contacto {
+      background: #f8fafc;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tarjeta-contacto h4 {
+      font-size: 17px;
+      color: var(--texto-oscuro);
+    }
+
+    .tarjeta-contacto p {
+      font-size: 13.8px;
+      color: var(--texto-medio);
+    }
+
+    .enlaces-redes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-red {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--borde);
+      background: #ffffff;
+      color: var(--texto-oscuro);
+      transition: all 0.2s ease;
+    }
+
+    .btn-red:hover {
+      border-color: var(--verde-sabino);
+      color: var(--verde-profundo);
+      background: #ecfdf5;
+    }
+
+    .btn-red.destacado {
+      background: var(--verde-sabino);
+      border-color: var(--verde-sabino);
+      color: #ffffff;
+    }
+
+    .btn-red.destacado:hover {
+      background: var(--verde-profundo);
+      border-color: var(--verde-profundo);
+      color: #ffffff;
+    }
+
+    /* Pie de página con metadatos */
+    .pie-metadatos {
+      padding: 22px 24px 36px;
+      background: #f1f5f9;
+      font-size: 12px;
+      color: var(--texto-tenue);
+      text-align: center;
+    }
+
+    /* Lightbox */
+    .visor-ampliado {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      display: none;
+      place-items: center;
+      z-index: 3000;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .visor-ampliado.visible { display: grid; }
+    .visor-ampliado img {
+      max-width: 95vw;
+      max-height: 90vh;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 900px) {
+      .descanso-pictografico, .grid-cuatro, .grid-tres, .grid-dos { grid-template-columns: 1fr; }
+      .marca-texto span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= BARRA SUPERIOR ================= -->
+  <header class="barra-superior">
+    <div class="marca-texto">
+      <h1>Súmate a PLECONTROL</h1>
+      <span>Ciencia ciudadana, ecología urbana y apoyo al Río La Silla</span>
+    </div>
+  </header>
+
+  <main class="contenido-principal">
+
+    <!-- ================= BLOQUE 1: 5 PREGUNTAS DE ECOLOGÍA URBANA ================= -->
+    <section class="seccion-narrativa oscura">
+      <div class="contenedor-editorial">
+        <h2>¿El pez diablo regiomontano? Cinco preguntas abiertas de ecología urbana</h2>
+        <p class="pregunta-detonadora">Monterrey funciona como un laboratorio de evolución en tiempo real; los datos ciudadanos ayudarán a la ciencia formal a responder:</p>
+
+        <div class="grid-preguntas">
+          <div class="tarjeta-pregunta">
+            <div class="num-p">Pregunta 01</div>
+            <h4>Tolerancia climática extrema</h4>
+            <p>¿Están desarrollando los plecos locales resistencia térmica frente a frentes fríos invernales y sequías severas ajenas al trópico amazónico?</p>
+          </div>
+          <div class="tarjeta-pregunta">
+            <div class="num-p">Pregunta 02</div>
+            <h4>Maduración acelerada y morfología</h4>
+            <p>Sin caimanes ni nutrias gigantes, ¿invierten menos energía en su armadura ósea y más en reproducirse a tallas cada vez menores?</p>
+          </div>
+          <div class="tarjeta-pregunta">
+            <div class="num-p">Pregunta 03</div>
+            <h4>¿Esponja de microplásticos y metales?</h4>
+            <p>Al succionar lodos del fondo, ¿bioacumulan los plásticos ultrafinos y metales pesados (plomo y zinc) arrastrados por el polvo urbano hacia el río?</p>
+          </div>
+          <div class="tarjeta-pregunta">
+            <div class="num-p">Pregunta 04</div>
+            <h4>¿Vigor híbrido?</h4>
+            <p>Mezclados por el comercio de acuarios, ¿estamos frente a híbridos (<em>P. pardalis × P. disjunctivus</em>) con ventaja superior en aguas contaminadas?</p>
+          </div>
+          <div class="tarjeta-pregunta">
+            <div class="num-p">Pregunta 05</div>
+            <h4>Respuesta de la fauna nativa</h4>
+            <p>Cormoranes, garzas e ibis ya cazan plecos juveniles antes de que su coraza se endurezca. ¿Están adaptando su dieta o los adultos se vuelven un callejón sin salida de nutrientes?</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BLOQUE 2: PLECONTROL TIENE UN CAMINO POR RECORRER ================= -->
+    <section class="seccion-narrativa alterna">
+      <div class="contenedor-editorial">
+        <h3>PLECONTROL tiene un camino por recorrer</h3>
+        <p class="pregunta-detonadora">Lo que hoy sostiene el esfuerzo voluntario necesita respaldo financiero y logístico para escalar en rigor científico y cobertura territorial.</p>
+
+        <p style="font-size:14.8px;color:#334155;max-width:860px;margin-bottom:20px;">
+          Hasta ahora, las jornadas dominicales han demostrado que la ciudadanía organizada puede retirar miles de ejemplares y abrir un diálogo constructivo alrededor del río. Sin embargo, para pasar del control piloto a una estrategia sostenida a lo largo de los 26 segmentos —y generar investigación formal sobre la ecología del pleco en Nuevo León— estamos construyendo alianzas de financiamiento y apoyo en especie en cuatro frentes concretos:
+        </p>
+
+        <!-- Descanso pictográfico 1: Trabajo en campo y registro -->
+        <div class="descanso-pictografico">
+          <figure class="figura-foto">
+            <img src="./img/RLS_CA_EquipoPescando_20261206.jpg" alt="Pescadores trabajando en el Río La Silla" class="ampliable" />
+            <figcaption>
+              <strong>Trabajo en el cauce</strong>
+              Brigada voluntaria realizando extracción selectiva en el tramo Central de Abastos.
+            </figcaption>
+          </figure>
+          <figure class="figura-foto">
+            <img src="./img/EquipoPlecontrol_BA_capturas.jpeg" alt="Mesa de registro biométrico" class="ampliable" />
+            <figcaption>
+              <strong>Registro biométrico en tierra</strong>
+              Acopio y toma de datos en mesa de campo; nuestro próximo paso es estandarizar la captura fotográfica para morfometría geométrica.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="grid-cuatro">
+          <div class="tarjeta-editorial verde-borde">
+            <h4>1. Registro científico y morfometría geométrica</h4>
+            <p>Financiar el diseño y producción de <strong>cabinas fotográficas portátiles estandarizadas</strong> para documentar el 100% de las capturas, medir estructura poblacional por segmento y habilitar análisis académicos de hibridación, crecimiento e inocuidad de biomasa.</p>
+          </div>
+          <div class="tarjeta-editorial origen-borde">
+            <h4>2. Equipamiento donado para pescadores</h4>
+            <p>Donación o patrocinio de equipo personal de seguridad y operación en cauce: <strong>visores/googles, calzado para rocas (aquashoes), guantes anticorte, trajes ligeros de agua y arpones seguros</strong> para ampliar las brigadas acreditadas.</p>
+          </div>
+          <div class="tarjeta-editorial origen-borde">
+            <h4>3. Equipo de trabajo de campo y calidad de agua</h4>
+            <p>Insumos para las mesas de ciencia ciudadana y monitoreo paralelo de la salud del río: <strong>básculas digitales de precisión, ictiómetros, maxisacos de alto calibre, mesas plegables, señalética móvil y kits colorimétricos de calidad de agua</strong>.</p>
+          </div>
+          <div class="tarjeta-editorial verde-borde">
+            <h4>4. Profesionalización y Programa 2027–2028</h4>
+            <p>Co-inversión institucional y privada para una <strong>economía del cuidado ambiental</strong> (remunerar operadores capacitados, GuardaRíos y embajadores ambientales), asegurando cobertura constante de los 26 tramos y escalamiento hacia la Subcuenca RH24Bf.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BLOQUE 3: SÚMATE A LA CORRIENTE ================= -->
+    <section class="seccion-narrativa">
+      <div class="contenedor-editorial">
+        <h3>Súmate a la corriente</h3>
+        <p class="pregunta-detonadora">La acción ciudadana organizada, informada y empática es la mejor herramienta evolutiva para defender nuestros ecosistemas.</p>
+
+        <!-- Descanso pictográfico 2: Comunidad y brigadas en campo -->
+        <div class="descanso-pictografico">
+          <figure class="figura-foto">
+            <img src="./img/EquipoPlecontrol_PNa.jpeg" alt="Brigada ciudadana en el Parque Natural Río La Silla" class="ampliable" />
+            <figcaption>
+              <strong>Comunidad en acción — Parque Natural Río La Silla</strong>
+              Pescadores, auxiliares de registro y embajadores ambientales integrando esfuerzos en el tramo municipal de Monterrey.
+            </figcaption>
+          </figure>
+          <figure class="figura-foto">
+            <img src="./img/EquipoPlecontrol_HV_EPesca2.jpg" alt="Equipo de pesca en el tramo La Herradura" class="ampliable" />
+            <figcaption>
+              <strong>Brigadas en el límite intermunicipal — La Herradura</strong>
+              Equipos voluntarios trabajando en la franja entre Guadalupe y Monterrey para frenar el avance del pez diablo río arriba.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="grid-tres">
+          <div class="tarjeta-rol">
+            <div class="num-frente">Ruta 01 · Voluntariado</div>
+            <h4>Participa en campo</h4>
+            <p>No necesitas entrar al agua. Súmate los domingos como auxiliar de registro biométrico o embajador ambiental para acompañar a los visitantes del río.</p>
+          </div>
+          <div class="tarjeta-rol">
+            <div class="num-frente">Ruta 02 · Ciencia ciudadana</div>
+            <h4>Observa desde tu colonia</h4>
+            <p>Registra flora y fauna en Naturalista.mx, eBird o Merlin, reporta avistamientos de plecos y difunde la regla de oro: <strong>nunca liberes flora o fauna exótica en nuestros ríos</strong>.</p>
+          </div>
+          <div class="tarjeta-rol">
+            <div class="num-frente">Ruta 03 · Alianzas y donaciones</div>
+            <h4>Colectivos, academia y empresas</h4>
+            <p>Si puedes donar equipo de campo, colaborar en análisis de laboratorio o sumarte como co-inversor del Programa de Manejo Ciudadano 2027–2028, contáctanos para integrar esfuerzos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BLOQUE 4: CONTACTO Y REDES ================= -->
+    <section class="seccion-narrativa alterna">
+      <div class="contenedor-editorial">
+        <h3>Contacto y comunidad</h3>
+        <p class="pregunta-detonadora">Sigue el pulso del Río La Silla, las convocatorias a jornadas y las crónicas de investigación ciudadana.</p>
+
+        <div class="grid-dos">
+          <div class="tarjeta-contacto">
+            <h4>El Río Suena (elriosuena.mx)</h4>
+            <p>
+              Espacio editorial y comunidad ciudadana donde compartimos crónicas de campo, actualizaciones del proyecto PLECONTROL, boletines sobre nuestros ríos urbanos y convocatorias para sumarte.
+            </p>
+            <div class="enlaces-redes">
+              <a class="btn-red destacado" href="https://elriosuena.substack.com" target="_blank" rel="noopener">Boletín en Substack ↗</a>
+              <a class="btn-red" href="https://www.instagram.com/elriosuena.mx" target="_blank" rel="noopener">Instagram @elriosuena.mx ↗</a>
+            </div>
+          </div>
+
+          <div class="tarjeta-contacto">
+            <h4>Filo de Hacha (filodehacha.mx)</h4>
+            <p>
+              Análisis territorial, diseño de estrategias socioambientales, datos abiertos y publicaciones de fondo sobre gobernanza hídrica y resiliencia en la Subcuenca RH24Bf.
+            </p>
+            <div class="enlaces-redes">
+              <a class="btn-red destacado" href="https://filodehacha.substack.com" target="_blank" rel="noopener">Publicaciones en Substack ↗</a>
+              <a class="btn-red" href="https://www.instagram.com/filodehacha.mx" target="_blank" rel="noopener">Instagram @filodehacha.mx ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie con metadatos vivos -->
+  <footer class="pie-metadatos" id="pie-metadatos">
+    Proyecto PLECONTROL · Río La Silla (Subcuenca RH24Bf) · Compilación de datos: 30/12/2026 · Publicación del sitio: 31/12/2026.
+  </footer>
+
+  <!-- Visor ampliado para fotografías -->
+  <div class="visor-ampliado" id="visor-ampliado" role="dialog" aria-label="Imagen ampliada">
+    <img id="visor-ampliado-img" src="" alt="" />
+  </div>
+
+  <script>
+    function fmtFechaCorta(isoStr) {
+      if (!isoStr) return '30/12/2026';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return String(isoStr).slice(0, 10);
+      return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    // Lightbox para ampliar fotografías
+    const visor = document.getElementById('visor-ampliado');
+    const visorImg = document.getElementById('visor-ampliado-img');
+    document.querySelectorAll('img.ampliable').forEach(img => {
+      img.addEventListener('click', () => {
+        visorImg.src = img.src;
+        visorImg.alt = img.alt;
+        visor.classList.add('visible');
+      });
+    });
+    visor.addEventListener('click', () => visor.classList.remove('visible'));
+
+    (async function iniciar() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embebido') === '1' || params.get('embed') === '1') {
+        document.body.classList.add('modo-embebido');
+      }
+      const rutaDatos = (params.get('datos') || './data').replace(/\/$/, '');
+      try {
+        const resp = await fetch(`${rutaDatos}/resumen_global.json`, { cache: 'no-store' });
+        if (resp.ok) {
+          const r = await resp.json();
+          const fechaComp = fmtFechaCorta(r.ultima_actualizacion_utc);
+          document.getElementById('pie-metadatos').textContent =
+            `Proyecto PLECONTROL · Río La Silla (Subcuenca RH24Bf) · Compilación de datos: ${fechaComp} · Publicación del sitio: 31/12/2026.`;
+        }
+      } catch (e) {
+        console.warn('Usando fecha de respaldo en pie de metadatos.');
+      }
+    })();
+  </script>
+</body>
+</html>
